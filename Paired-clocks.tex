@@ -1,0 +1,291 @@
+\input{preamble}
+\hypersetup{pdftitle={When two readings go missing together},pdfauthor={Paired clocks working note}}
+\fancyfoot[L]{\small\sffamily\color{dark}When two readings go missing together}
+\newcommand{\sq}[1]{\left\lVert #1\right\rVert^2}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\setI}{\mathcal I}
+\newcommand{\J}{\mathcal J}
+\newcommand{\LL}{\ell^2(\ZZ)}
+\newcommand{\Om}{\mathcal M}
+\newcommand{\inv}{^{-1}}
+\newcommand{\dotrule}[1]{\color{#1}\rule{.84cm}{1.2mm}}
+\newcommand{\aon}{\dotrule{sea}}
+\newcommand{\aoff}{\dotrule{black!14}}
+
+{\sffamily\bfseries\color{terra}SAMPLING THEORY \quad / \quad A COMPANION TO SECTION 8}\par
+\vspace{1.5mm}
+{\fontsize{29}{32}\selectfont\bfseries\raggedright When two readings\\go missing together\par}
+{\large\color{sea}Sharp noise bounds for a family of three-sensor clocks}\par
+\vspace{2mm}
+{\small A supplement to \emph{Which sensors have to be fast?} \quad / \quad Open for review}
+
+\medskip
+Two signals arrive. Sensor A reports the first, B the second, and C their sum. Each tick we turn off one sensor. For a plain sum, any choice works. Now suppose that before adding the second signal, C multiplies the middle third of its frequency band by $-2$. Some choices lose information completely.
+
+Here is a rule that survives either setting. Group the ticks in threes. If B rests at all in a group, it must rest on \emph{both} of its first two ticks. Whenever B is awake, we may freely decide which of A and C to turn off.
+
+\begin{center}
+\setlength{\tabcolsep}{1.25mm}
+{\sffamily\footnotesize
+\begin{tabular}{r@{\quad}ccc@{\quad}ccc@{\quad}ccc@{\quad}ccc}
+&0&1&2&3&4&5&6&7&8&9&10&11\\[-2pt]
+A&\aon&\aon&\aoff&\aon&\aoff&\aon&\aoff&\aon&\aoff&\aon&\aon&\aon\\
+B&\aoff&\aoff&\aon&\aon&\aon&\aon&\aon&\aon&\aon&\aoff&\aoff&\aon\\
+C&\aon&\aon&\aon&\aoff&\aon&\aoff&\aon&\aoff&\aon&\aon&\aon&\aoff
+\end{tabular}\par}
+\vspace{1mm}
+{\small\color{sea}One twelve-tick example. Teal means awake. Each sensor contributes eight readings.}
+\end{center}
+
+The clock may keep changing forever. For the striped filter, the norm of the error after exact inversion is at most \textbf{7.23678 times} the norm of the recorded noise. The smallest universal factor is between $7.23677874$ and $7.23677875$. Even restricting the clocks to repeating schedules with exactly equal rates gives the same supremum. The filter and the schedule are given to the decoder.
+
+\medskip
+{\sffamily\bfseries\color{sea}What changes if the multiplier changes?}
+Write the multiplier on the stripe as $1-c$, with the rest unchanged. For real $c$, a common stability guarantee fails precisely on the shaded intervals below.
+
+\begin{center}
+\setlength{\unitlength}{1mm}
+\begin{picture}(142,15)
+\put(3,8){\color{sea}\linethickness{1.3pt}\line(1,0){136}}
+\put(4,8){\color{sea}\vector(-1,0){2}}
+\put(32,8){\color{terra}\linethickness{4pt}\line(1,0){8}}
+\put(104,8){\color{terra}\linethickness{4pt}\line(1,0){34}}
+\put(137,8){\color{terra}\vector(1,0){3}}
+\put(8,8){\color{sea}\circle*{2}}
+\put(56,8){\color{sea}\circle*{2}}
+\put(8,3){\makebox(0,0){\footnotesize $0$}}
+\put(32,3){\makebox(0,0){\footnotesize $1.5$}}
+\put(40,3){\makebox(0,0){\footnotesize $2$}}
+\put(56,3){\makebox(0,0){\footnotesize $3$}}
+\put(104,3){\makebox(0,0){\footnotesize $6$}}
+\put(8,13){\makebox(0,0){\sffamily\scriptsize\color{sea}plain}}
+\put(56,13){\makebox(0,0){\sffamily\scriptsize\color{sea}striped}}
+\put(127,13){\makebox(0,0){\sffamily\scriptsize\color{terra}no common bound}}
+\end{picture}
+\end{center}
+
+At $c=2$, for example, every fixed balanced periodic schedule obeying the rule works. But longer periods can amplify noise without limit. Testing a finite list of clocks cannot reveal that distinction.
+
+{\small\color{dark}The proof uses the classical spectrum of a Hilbert matrix and a reduction to four scalar readings. Lean checks the sharp algebraic estimate after that reduction. The infinite-dimensional arguments are written proofs. No publication priority is claimed.}
+
+\newpage
+\section{The family and its sharp constants}
+
+Work over $\CC$. Use the unitary Fourier transform from $\LL$ to $L^2(\TT)$, with synthesis by the functions $\exp(2\pi i n\xi)$. Take integers $d\ge2$ and $1\le k\le d/2$. Let $P$ be the orthogonal spectral projection on any interval of length $1/d$ on $\TT$. Fix $c\in\CC$ and put $K=I-cP$. Two inputs $u,v\in\LL$ produce three outputs
+\[
+            A=u,\qquad B=v,\qquad C=u+Kv .
+\]
+The three sensors omit disjoint sets $A_0,E,C_0$ partitioning $\ZZ$. In this note we require
+\[
+          E=\{dj,\,dj+k:j\in\setI\},\qquad \setI\subseteq\ZZ .
+\]
+The partition of $D=\ZZ\setminus E$ between $A_0$ and $C_0$ is arbitrary. Let $\Om$ map $(u,v)$ to the three sequences of retained samples, with the direct sum norm on both sides. Sample values are unweighted.
+
+Put $\theta=\pi k/d$ and define
+\[
+  \J=\left[0,\frac{1-\cos\theta}{d}\right]
+     \cup\left[\frac{1+\cos\theta}{d},\frac2d\right].
+\]
+For $p\in\J$ write $w=\sqrt{p(1-p)}$ and set
+\begin{equation}
+ M(p)=\begin{pmatrix}
+ 1&0&0&0\\0&0&0&1\\1&0&1-cp&-cw\\0&1&-cw&1-c(1-p)
+ \end{pmatrix}.
+ \label{eq:m}
+\end{equation}
+
+\begin{thm}[Sharp bounds]\label{th:main}
+The best constants working for every allowed clock in
+\[
+   L\big(\sq{u}+\sq{v}\big)\le\sq{\Om(u,v)}
+     \le U\big(\sq{u}+\sq{v}\big)
+\]
+are $L=\min_{p\in\J}s_{\min}(M(p))^2$ and $U=\max_{p\in\J}s_{\max}(M(p))^2$.
+They are unchanged if we restrict to periodic schedules with any fixed rational omission densities
+\[
+  \rho_B=2\eta/d,\quad 0<\eta<1,\qquad
+  \rho_A,\rho_C>0,\quad \rho_A+\rho_C=1-\rho_B .
+\]
+There is a common positive lower bound precisely when $1-cp\ne0$ throughout $\J$. In that case every measurement operator is bijective and the optimal common bound on its inverse norm is $1/\sqrt L$.
+\end{thm}
+
+For $d=3$, $k=1$ the parameter set is $[0,1/6]\cup[1/2,2/3]$. Thus the excluded contrasts are exactly $[3/2,2]\cup[6,\infty)$. A nonreal contrast never belongs to this set. Equal rates correspond to $\eta=1/2$ and $\rho_A=\rho_B=\rho_C=1/3$. The theorem concerns a family of designs. It imposes a specific rule on the locations of missing samples in addition to their rates.
+
+\newpage
+\section{What the projection can see}
+
+For a set of indices $S$ write $P_S$ for the compression of the band projection to $\ell^2(S)$. Coordinate restriction and zero extension are understood. We claim that all spectra of $P_E$ are contained in $\J$ and that even the finite choices of $\setI$ have spectra whose union is dense in $\J$.
+
+\subsection{The upper restriction}
+
+Modulating all channels by the same frequency translates the stripe without changing any norms or supports. Center it at zero. The convolution kernel of $P$ is
+\[
+  P_{r,s}=\int_{-1/(2d)}^{1/(2d)}\exp(2\pi i(r-s)\xi)\dd\xi .
+\]
+Writing $\alpha=k/d$, split $E$ into its two classes. Substitution of $\eta=d\xi$ gives
+\[
+      dP_E=\begin{pmatrix} I&T\\T^*&I\end{pmatrix},
+      \qquad T=W_{\setI,\setI},\qquad
+      W_{ij}=\int_{-1/2}^{1/2}\exp(2\pi i(i-j-\alpha)\eta)\dd\eta.
+\]
+Here $W$ is a unitary Fourier multiplier on the whole sequence space. Its symbol is $\exp(-2\pi i\alpha\eta)$ in the indicated frequency coordinates, so $\Re\ip{Tx}{x}\ge\cos\theta\,\sq{x}$. The same inequality holds for $T^*$. Hence $T$ and $T^*$ are contractions bounded below by $\cos\theta$ in norm. Squaring the off-diagonal part of the block display proves the claimed spectral inclusion. This argument also covers $\cos\theta=0$.
+
+\subsection{Why one boundary gives the full intervals}
+
+Take $\setI=\{0,1,\ldots\}$ and write $B=W_{\setI^c,\setI}$. Reverse the negative rows, indexing them by $r\ge0$ at $-1-r$. The entry in column $j\ge0$ then equals
+\[
+ \frac{\sin\big(\pi(1+r+j+\alpha)\big)}{\pi(1+r+j+\alpha)} .
+\]
+Apart from signs on rows and columns, $B$ is $\sin\theta/\pi$ times the generalized Hilbert matrix $((1+\alpha+r+j)^{-1})_{r,j\ge0}$. Its unscaled spectrum is $[0,\pi]$ by Rosenblum's theorem \cite{ros,ks}. The parameter $1+\alpha$ is above $1/2$, so there are no additional eigenvalues.
+
+Unitarity gives $T^*T=I-B^*B$. Its spectrum is exactly $[\cos^2\theta,1]$. The self-adjoint off-diagonal block above has spectrum symmetric about zero, by changing the sign of the second coordinate. Its square contains the $T^*T$ block. Together with the inclusion already proved, this gives every point of $\J$ for the half-line choice.
+
+\paragraph{Finite approximation.}
+For a spectral value of this bounded self-adjoint compression, take unit approximate eigenvectors and approximate them by finitely supported unit vectors. Compress further to the first $m$ pairs containing each support. This can only decrease the residual. Each such finite matrix has an eigenvalue within the norm of that residual. This proves the density claim, including the endpoints.
+
+\newpage
+\section{Reducing all clocks to four readings}\label{sec:reduce}
+
+First omit A everywhere on $D$. This schedule, denoted by $\Om_0$, measures $u_E$, $v_D$ and the full sequence $u+Kv$. Subscripts on signals mean restrictions.
+
+\subsection{Finite sets of pairs}
+
+Start with finite $\setI$. Choose an orthonormal eigenbasis for $P_E$. For each eigenvector $e$, extended by zero, let $p$ be its eigenvalue and put
+\[
+           f=\frac{Pe-pe}{\sqrt{p(1-p)}} .
+\]
+Indeed $0<p<1$, since the Fourier transform of any nonzero finitely supported sequence is a nonzero trigonometric polynomial and cannot vanish on an interval. Both the stripe and its complement have positive length.
+
+The vectors $f$ lie in $\ell^2(D)$ and are orthonormal. This follows from $P^2=P=P^*$ and the orthogonality of the compressed eigenvectors. On the span of each $e,f$ the projection has matrix
+\[
+              \begin{pmatrix}p&w\\w&1-p\end{pmatrix}.
+\]
+Thus on the two signal copies of this plane the four measurements of $\Om_0$ are exactly \eqref{eq:m}, with input coordinates $(u_e,u_f,v_e,v_f)$.
+
+The remaining space is in $\ell^2(D)$ and reduces $P$. Split it into the kernel and range of the remaining projection. The scalar two-reading maps there are $(u,v)\mapsto(v,u+v)$ or $(v,u+(1-c)v)$. Their singular values occur in $M(0)$, using a swap of input coordinates for the first map. This also handles the empty set of pairs. Consequently the claimed bounds hold for $\Om_0$. Moreover $L<1<U$, by the plain sum block at $p=0$.
+
+\subsection{No restriction on the other omissions}
+
+For a general schedule, $\Om$ keeps $u$ on $C_0$ instead of the mixture there. Set $m=\sq{\Om(u,v)}$, $n=\sq u+\sq v$, $a=\sq{u_{C_0}}$ and $b=\sq{(Kv)_{C_0}}$.
+
+To apply the lower estimate for $\Om_0$, replace $u$ by $-Kv$ on $C_0$ alone. The comparison input has energy $n-a+b$ and its measurements have energy $m-a$. Thus $L(n-a+b)\le m-a$. For the upper estimate replace $u$ by zero there. This gives $m-a+b\le U(n-a)$. Since $0\le L<1<U$ and $a,b\ge0$, these imply $Ln\le m\le Un$.
+
+\paragraph{Infinite sets of pairs.}
+Truncate $\setI$ to larger finite intervals. Keep the original decisions on the other ticks wherever possible, putting new unpaired ticks in $A_0$. For fixed inputs each indicator converges pointwise, and the total squared energy is dominated by that of the three full sequences. Dominated convergence gives the bounds for every clock.
+
+\newpage
+\section{Sharpness even at fixed rational rates}
+
+For each $p\in\J$, Section 2 gives finite sets of pairs and eigenvalues tending to $p$. Their two-signal planes for $\Om_0$ are genuine blocks of the measurement operator. Singular values of the blocks converge to those of $M(p)$ by continuity. This proves sharpness over all clocks. We next transfer those same tests to periodic clocks with the desired densities.
+
+\paragraph{Fitting a finite record.}
+Fix any $A_0,E,C_0$ as above. Prescribe its decisions on a finite window, including all $d$-tick groups touching that window. Use a period of $dm$ ticks, with $m$ an arbitrarily large common multiple of the relevant denominators. For large $m$ the prescribed groups are distinct modulo the period. Fill in the remaining groups to include exactly $\eta m$ pairs. Both the number of paired and unpaired groups to be used tend to infinity. Now split the remaining free ticks between omissions of A and C to reach $dm\rho_A$ and $dm\rho_C$. Both totals grow, and their sum is exactly the number of available ticks before any A and C decisions.
+
+The periodic masks thus formed can match every fixed schedule on increasing windows. For a fixed test input the sample energies converge by the same domination argument as before. First approximate a block extremum using some fixed finite set and unit input, then approximate that energy using a periodic completion. This proves that the optimal bounds are unchanged for the indicated rational densities. It does not impose a common period on the approximations.
+
+\paragraph{Inversion and failure of a common bound.}
+The determinant of $M(p)$ has modulus $|1-cp|$. Compactness of $\J$ proves the assertion concerning $L>0$. For such $c$, the compression $I-cP_E$ on the missing B coordinates is invertible by the spectral inclusion and the continuous functional calculus. The first step of an exact decoder is
+\[
+  (I-cP_E)v_E=C_E-u_E-(K\widetilde v_D)_E ,
+\]
+where the tilde denotes extension by zero and $C_E$ is the measured mixture. Now $v$ is known. On $A_0$ recover $u$ from the mixture by subtracting $Kv$. The remaining $u$ entries were recorded directly. This construction works for arbitrary square-summable data, so $\Om$ is onto as well as bounded below. The inverse norm assertion follows from sharpness.
+
+If $1-cp=0$ somewhere on $\J$, the half-line choice in Section 2 has unit vectors $v$ supported on $E$ with $\|(Kv)_E\|$ arbitrarily small. For $\Om_0$ set $u=0$ on $E$ and $u=-Kv$ on $D$. The recorded norm tends to zero while the input norm is at least one. This single schedule lacks a positive lower bound. Its role is different from the sequence of periodic completions, which respects the prescribed budgets.
+
+\newpage
+\section{A clock that always works at any one period}
+
+We now specialize to balanced periodic schedules for $d=3$, $k=1$. The pairing rule and the rate of B imply that $\setI$ has some even period $m$ and occupies exactly $m/2$ residues in it. Indeed any common period can first be multiplied by three. Conversely such a selection allows a split into the required A and C omission counts. Write $S$ for the selected residues.
+
+\begin{cor}\label{cor:endpoints}
+At each of the three endpoint contrasts $c=3/2,2,6$, every balanced paired periodic schedule is invertible. No single inverse norm bound works for all those schedules at any one of these contrasts.
+\end{cor}
+
+\begin{proof}
+Split the multiplier $W$ from Section 2 into $m$ phases. In Fourier coordinates on each folded fiber it is the discrete Fourier conjugate of the $m$ equally spaced samples of its symbol, up to diagonal unitary changes of the phase coordinates. One can see this by splitting the inverse Fourier integral into $m$ intervals of length $1/m$ and evaluating at $mj+r$. The factor depending on the within-interval frequency and $r$ is a row phase. The symbol values themselves are a common phase times $\exp(-2\pi i\alpha j/m)$ for $0\le j<m$ using the centered frequency representative and consecutive strips. Hence we have a fixed unitary matrix $W_m$ up to these phases.
+
+The eigenvalues of $W_m$ lie on a closed arc of angular length $2\theta(1-1/m)$. Rotating it to have midpoint 1, the real-part argument shows that all singular values of $(W_m)_{S,S}$ are at least $\cos(\theta(1-1/m))>\cos\theta$.
+
+They are also strictly below one. Indeed summing the geometric series gives entries proportional to
+\[
+              \frac{1}{1-\exp(2\pi i(r-s-\alpha)/m)} .
+\]
+Up to nonzero diagonal factors this is a Cauchy matrix on two disjoint sets of distinct nodes. Every square minor is nonsingular. To see it, a combination of $h$ fractions $1/(z-y_j)$ vanishing at $h$ other nodes has a numerator of degree at most $h-1$ with $h$ roots, forcing all residues to vanish. In particular $(W_m)_{S^c,S}$ is an invertible square matrix. Unitarity gives a norm strictly below one for the principal block. All these estimates are uniform over the folded frequency for fixed $m,S$.
+
+By the two-class formula, the endpoints $1/6,1/2,2/3$ are therefore absent from the spectrum of $P_E$. The decoder applies at the three contrasts, while Theorem~\ref{th:main} rules out a common bound.
+\end{proof}
+
+This is a way in which a test of every pattern up to any fixed length can give a misleading impression of robustness. The conclusion depends on the pairing rule. A schedule with unrelated omissions can behave differently even at three ticks.
+
+\newpage
+\section{The exact noise factor for the striped example}
+
+For general $c$ the characteristic polynomial of $M(p)^*M(p)$ has a short form. Set $h=1-3\lambda+\lambda^2$ and $g=|c|^2$. Direct expansion using $w^2=p(1-p)$ gives
+\[
+  \det(M(p)^*M(p)-\lambda I)
+      =h^2+(g-2\Re c)(p-\lambda)h-gp(1-p).
+\]
+For a way to reproduce the expansion, put $J=\operatorname{diag}(1,0)$ and write $K_p=I-c\left(\begin{smallmatrix}p&w\\w&1-p\end{smallmatrix}\right)$. The diagonal blocks of the Gram matrix are $I+J$ and $I-J+K_p^*K_p$, with top right block $K_p$. Eliminate the first two variables for $\lambda\ne1,2$ and multiply by $(2-\lambda)(1-\lambda)$. Polynomial identity then includes the two exceptional values.
+
+Take $d=3$, $k=1$, $c=3$. Write $t=1-3p$, so $t\in[-1,-1/2]\cup[1/2,1]$. The polynomial reduces to
+\[
+ \chi(t,\lambda)=\lambda^4-9\lambda^3+(21-t)\lambda^2+(3t-12)\lambda+t^2.
+\]
+Let $\lambda_*$ be the unique root in $(0,1/50)$ of
+\[
+ Q(\lambda)=4\lambda^4-36\lambda^3+86\lambda^2-54\lambda+1 .
+\]
+The polynomial changes sign across this interval and its derivative is strictly negative there. For $0\le\lambda\le\lambda_*$,
+\[
+ \chi(t,\lambda)=Q(\lambda)/4+(t+1/2)(t-1/2+3\lambda-\lambda^2).
+\]
+The product is nonnegative on both allowed intervals. Consequently no squared singular value lies below $\lambda_*$, and equality holds at $t=-1/2$. For the upper endpoint use
+\[
+ \chi(t,\lambda)=(\lambda^2-6\lambda+1)(\lambda^2-3\lambda+1)
+               +(t-1)(t+1+3\lambda-\lambda^2).
+\]
+This is positive when $\lambda>3+2\sqrt2$ and vanishes at $t=1$ for $\lambda=3+2\sqrt2$. Hence
+\[
+          L=\lambda_*,\qquad U=3+2\sqrt2.
+\]
+The worst inverse norm lies strictly between $7.23677874$ and $7.23677875$. This concerns additive errors in the retained samples with both signals counted in the output error. It does not cover simultaneous uncertainty in $c$ or in the mask.
+
+\paragraph{An independent certificate.}
+The Lean proofs use a completion of squares on the four measurements at both endpoints. They exhibit nonzero equality vectors for both real blocks and give the inequalities for complex blocks as well. This route avoids any inference from rounded numerical eigenvalues.
+
+\newpage
+\section{Checks and scope}
+
+For the original striped example, direct calculations give the following maxima at small periods. The table counts a schedule once with its labels fixed, without identifying rotations. For a clock of length $3m$ there are $\binom{m}{m/2}$ choices of the missing pairs and $\binom{2m}{m}$ ways to allocate the remaining omissions. For example, the 12 six-tick patterns below form a subset of the 72 schedules in Section 8 of the main paper.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Ticks & Paired schedules & Max.\ inverse norm & Max.\ forward norm\\
+\midrule
+6 & 12 & 4.077590 & 2.338017\\
+12 & 420 & 4.376877 & 2.400367\\
+18 & 18,480 & 4.563668 & 2.411607\\
+\midrule
+All periods & & $7.236779$\ (sup.) & $2.414214$\ (sup.)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The script \texttt{paired\_check.py} builds the full measurement matrices from the discrete Fourier transform. An aligned stripe occupies exactly $m$ of the $3m$ folded bins. The phase factors from the position inside a bin change no singular values. The finite computations use floating point. A separate symbolic calculation verifies the characteristic polynomial and rational enclosure.
+
+\paragraph{What is formalized.}
+In the directory \texttt{Rounding}, the files \texttt{Envelope}, \texttt{Block}, \texttt{Witness} and \texttt{Paired} check the scalar root, the two squared norm estimates, equality examples, the comparison for changed omissions and the excluded real contrasts for groups of three ticks, conditional on the stated projection parameters. The spectral analysis, finite approximation, sharpness over periodic completions and universality for other $d,k$ are written arguments.
+
+\paragraph{Related work.}
+The half-line calculation uses the classical Hilbert matrix spectrum \cite{ros,ks}. Principal restrictions and uniform control of switched bases also occur in weaving theory \cite{cmn}. For binary perturbations of exponentials, Vellucci and Samad \cite{vs} study the complementary block of a fractional shift, including the step pattern, fixed-period invertibility and periodic approximation of the worst bound. Our use of this operator concerns a different three-output system. We need the whole interval of possible spectral values and the energy of the two reconstructed signals. We have not established priority.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{ros} M. Rosenblum. \emph{On the Hilbert matrix, II}. Proceedings of the American Mathematical Society 9 (1958), 581--585.
+\bibitem{ks} T. Kalvoda and P. \v{S}\v{t}ov\'i\v{c}ek. \href{https://arxiv.org/abs/1506.01064}{\emph{A family of explicitly diagonalizable weighted Hankel matrices generalizing the Hilbert matrix}}. See Theorem 8.
+\bibitem{cmn} C. Cabrelli, U. Molter and F. Negreira. \href{https://arxiv.org/abs/2404.02229}{\emph{Weaving Riesz Bases}} (2024).
+\bibitem{vs} P. Vellucci and G. S. Samad. \href{https://arxiv.org/abs/2610.31956v2}{\emph{Pattern-dependent stability of binary exponential perturbations}} (2026), version 2.
+\end{thebibliography}
+\end{document}

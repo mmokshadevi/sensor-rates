@@ -31,3 +31,9 @@ A proposed prior equivalent should be compared on the collection of admissible s
 ## Limits of this review
 
 The search included multichannel and asymmetric sampling, joint upper and lower density, spectral rank, attainable rate regions, nonuniform periodic sampling, shift-invariant spaces, graph signal sampling, frame thinning and related citation records. The review did not identify an earlier proof of the complete statement as formulated here. Citation indexes are incomplete, terminology varies and some work was accessible only through a title, abstract or bibliographic reference. A historical open question is not evidence that it is still open. We invite independent comparison and mathematical review.
+
+## The paired-clock supplement
+
+[When two readings go missing together](Paired-clocks.pdf) uses a unitary fractional shift compressed to a common set of indices. For the one-sided set the complementary block is a generalized Hilbert matrix. Its spectrum is classical. See Rosenblum (1958) and [Kalvoda and Šťovíček, Theorem 8](https://arxiv.org/pdf/1506.01064#page=14). Principal restrictions also arise in [Cabrelli, Molter and Negreira on weaving Riesz bases](https://arxiv.org/abs/2404.02229).
+
+The closest overlap we found is with [Vellucci and Samad, version 2](https://arxiv.org/abs/2610.31956v2). They study binary shifts of exponentials, including the interaction across the two sign classes, the step pattern, fixed-period invertibility and approximation of the worst bound by periodic patterns. The supplement uses this family of operators to analyze three sensor outputs. It computes the spectrum needed for the contrast test, the sharp energy of the two reconstructed signals and the effect of prescribing rational omission rates. We have not established priority for that combination.

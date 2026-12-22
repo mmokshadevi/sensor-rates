@@ -56,8 +56,19 @@ The six-tick counts and general longer-period construction have separate mathema
 
 The conditioning and analytic content of the hypotheses matter. The external frame selector and the trace identities are not axioms added to Lean. They are named mathematical inputs to the application in the paper.
 
-## 5. What the checks mean
+## 5. When two readings go missing together
 
-All 14 project modules, counting the root, passed both project replays. The displayed dependencies of the named results are `propext`, `Classical.choice` and `Quot.sound`. The project has no admitted declarations, new axioms or native decision procedures.
+The [supplement](Paired-clocks.pdf) investigates one family of schedules from Section 8. Its algebraic estimates take as input a scalar projection parameter $p$ in $[0,1/6] \cup [1/2,2/3]$. That interval is a mathematical hypothesis in Lean. The Fourier reduction establishing the interval and the proof that its endpoints can be approached are written arguments.
+
+- [Envelope](Rounding/Envelope.lean) defines the lower energy as a root of a quartic, proves uniqueness in the stated interval and brackets the inverse norm between 7.23677874 and 7.23677875.
+- [Block](Rounding/Block.lean) gives two sums of squares and the resulting lower and upper energy estimates for each real block.
+- [Witness](Rounding/Witness.lean) constructs nonzero equality cases at the two endpoints and verifies how changing a mixture to a direct reading affects the comparison.
+- [Paired](Rounding/Paired.lean) proves the complex estimate `SensorRates.Paired.paired_block` with the actual coefficients of the striped block. The theorem `zero_margin` identifies the excluded real contrasts for the given interval.
+
+The sharp numbers concern the full family of masks. No single short clock is claimed to realize either extremum.
+
+## 6. What the checks mean
+
+All 18 project modules, counting the root, passed both project replays. The displayed dependencies of the named results are `propext`, `Classical.choice` and `Quot.sound`. The project has no admitted declarations, new axioms or native decision procedures.
 
 The proofs of Theorems 1 and 2 as a whole remain written mathematics. Examples of steps outside Lean include the projection kernels and large-cube trace estimates, the frame selector and discretization theorems, measurable pivot recovery, the passage from finite Fourier systems to whole spectral bands, and the bounded-core reduction for unbounded supports. These are natural targets for further verification. No assertion of independent peer review is intended.

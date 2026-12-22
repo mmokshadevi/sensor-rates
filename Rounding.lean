@@ -2,6 +2,7 @@ module
 
 public import Rounding.Clocks
 public import Rounding.Thinning
+public import Rounding.Paired
 
 /-! Inspect the precise hypotheses and the logical dependencies. -/
 
@@ -32,3 +33,12 @@ public import Rounding.Thinning
 #print axioms SensorRates.Thinning.bulk_remove
 #print axioms SensorRates.Thinning.tile_step
 #print axioms SensorRates.Thinning.protected_thinning
+
+#check SensorRates.Paired.paired_block
+#print axioms SensorRates.Paired.paired_block
+#print axioms SensorRates.Paired.lower_witness
+#print axioms SensorRates.Paired.upper_witness
+#print axioms SensorRates.Paired.inverse_norm
+#print axioms SensorRates.Paired.only_small_root
+#print axioms SensorRates.Paired.replace_mixture
+#print axioms SensorRates.Paired.zero_margin

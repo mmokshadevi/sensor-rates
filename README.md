@@ -10,6 +10,14 @@ Suppose A measures a signal, B measures a second one and C measures their sum. E
 
 The [interactive file](Three-sensors.html) runs offline. To use it with the companion files, [download the repository](https://github.com/mmokshadevi/sensor-rates/archive/refs/heads/main.zip), extract it and open `Three-sensors.html` in a browser. Try every three-tick schedule, see a hidden input when a design fails, then see what a longer clock buys.
 
+## How much noise can a working clock amplify?
+
+Try one rule on groups of three ticks. B can skip the first two ticks together or skip neither. B always reports on the third tick. Whenever B is active, omit either A or C. Any such schedule works for both filters in the puzzle, even if it never repeats. Give the decoder the schedule and the chosen filter.
+
+For the striped filter, the smallest universal bound on error amplification is **7.23678** to five decimal places. Restricting to repeating schedules with exactly equal rates gives the same supremum. Changing the stripe multiplier from −2 to −1 has an unexpected effect. Each fixed balanced periodic schedule following the rule still works, yet the amplification can grow without limit.
+
+[When two readings go missing together](Paired-clocks.pdf) is a supplement to Section 8. It gives the precise result and the limits of the rule. [Lean](Rounding/Paired.lean) checks the sharp four-reading inequality after reducing the operator to blocks. The reduction and periodic approximation are written proofs. The [companion script](paired_check.py) checks the algebra independently and tests all 18,912 balanced paired schedules of lengths 6, 12 and 18.
+
 ## The mathematical question
 
 For a fixed linear system, which **individual sampling rates** can the output channels have while still permitting stable reconstruction? The signals can occupy different bands. The relationships between them can change with frequency.
