@@ -1,0 +1,545 @@
+\input{preamble}
+
+{\sffamily\bfseries\color{terra}RESEARCH NOTE \quad / \quad SAMPLING THEORY}\par
+\vspace{2mm}
+{\fontsize{28}{32}\selectfont\bfseries Which sensors have to be fast?}\par
+{\Large\color{sea}Attainable rate vectors for multichannel sampling}\par
+\vspace{2mm}
+{\small A follow-up to \emph{Seven Sites} \quad / \quad AI-assisted working draft, open to review}
+
+\medskip
+Imagine two signals $u$ and $v$. Three sensors report $u$, $v$ and $u+v$. Measuring all three at every tick wastes one reading. Always measuring just the first two makes sense if they are cheap. What if no single sensor can keep up with the clock?
+
+\begin{center}
+\includegraphics[width=\linewidth]{clock.pdf}
+\end{center}
+
+This example works because any two readings at a tick determine both signals. In general the dependencies can change with frequency. Then switching between locally sensible plans can lose information. The question is whether one can still predict the possible \emph{individual} sensor rates.
+
+\medskip
+{\sffamily\bfseries\color{sea}Proposed answer.}
+Each group of sensors must cover the information invisible to its complement. For signals with measurable frequency-dependent linear constraints and finite total bandwidth, these group inequalities describe the closure of the attainable rates. Every strictly feasible rate vector is attainable. We prove a dual result for prescribing sample values. For aligned rational bands with constant output spaces, the result also covers rational boundary rates.
+
+The finite argument splits each sensor clock into $N$ phases, orders the phases and keeps the rounding error below $1/N$ per sensor, independently of the number of sensors. A Lean project checks this step and the finite Fourier selection theorem. The analytic proofs, including the treatment of unbounded spectra, are written arguments.
+
+\medskip
+{\small\color{dark}Section~\ref{sec:examples} returns to this puzzle. Change just one frequency band of the third sensor and all six working three-tick schedules fail. Extend the clock to six ticks and 72 schedules work for both systems.\par\medskip
+The historical question appears in Venkataramani's 2001 thesis, \S7.1.2 \cite{thesis}. The necessary joint inequalities are due to Venkataramani and Bresler \cite{vb}. The results below address asymptotic sufficiency. We do not claim priority or independent human peer review.}
+
+\newpage
+\section{The model and the rates}\label{sec:model}
+
+Let $E=\{1,\ldots,m\}$ be a finite set of channels. Take $X=\ZZ^d$ or $\RR^d$, $d\ge1$, with counting or Lebesgue measure. Frequencies belong to $\widehat X=\TT^d$ or $\RR^d$, respectively, with unit mass on the torus. The Fourier convention uses $\exp(2\pi i x\cdot\xi)$ for synthesis.
+
+Let $J(\xi)\subseteq\CC^m$ be a measurable field of linear subspaces, meaning that its orthogonal projections $P(\xi)$ are measurable. Assume $J$ is zero outside a measurable set $U$ of finite measure. Consider
+\[
+  \cH=\{y\in L^2(X;\CC^m):\widehat y(\xi)\in J(\xi)\ \text{a.e.}\}.
+\]
+In continuous space use the continuous representatives given by Fourier inversion. Existence follows from Cauchy--Schwarz on $U$. For $S\subseteq E$, let $\pi_S$ be coordinate restriction and put
+\[
+ f(S)=\int_{\widehat X}\dim \pi_S J(\xi)\dd\xi,\qquad
+ F=f(E),\qquad g(S)=F-f(E\setminus S).
+\]
+Thus $g(S)$ integrates the dimension of $J(\xi)\cap\CC^S$, with $\CC^S$ embedded by zeros. The function $f$ is normalized, increasing and submodular. At each frequency it is the rank of a family of coordinate functionals, and integration preserves the inequalities. In the discrete case $f(\{i\})\le1$.
+
+A design consists of one locally finite set $\Lambda_i\subset X$ per channel. Repeated positions on different channels count separately. A uniform rate $r_i$ means that the number of samples in any translate of the half-open side-$L$ cube, divided by its volume, converges uniformly to $r_i$. For $\ZZ^d$ use integer side lengths and translations. We consider finite nonnegative rates. Write $r(S)=\sum_{i\in S}r_i$. The upper uniform density $D^+$ uses the limsup of the largest such ratio.
+
+Write $D_\Lambda y=(y_i(\lambda))_{i\in E,\,\lambda\in\Lambda_i}$. A design \emph{samples stably} if for some $0<a\le b<\infty$,
+\[
+ a\|y\|^2\le\|D_\Lambda y\|^2\le b\|y\|^2\qquad(y\in\cH).
+\]
+It \emph{interpolates} if $D_\Lambda$ is bounded and onto the sample $\ell^2$ space. We discuss the weaker consistency convention separately in Section~\ref{sec:mimo}. The designs in these two existence problems may differ.
+
+\begin{thm}[Rate regions]\label{th:regions}
+In the lattice case let $C=[0,1]^m$. In continuous space let $C=[0,\infty)^m$. The closures, in the ordinary Euclidean topology, of the uniform rate vectors of stable sampling designs and of interpolating designs are, respectively,
+\begin{align}
+  \mathcal S &=\{r\in C:r(S)\ge g(S)\ \text{for all }S\subseteq E\},\label{eq:s}\\
+  \mathcal I &=\{r\in C:r(S)\le f(S)\ \text{for all }S\subseteq E\}.\label{eq:i}
+\end{align}
+In either line a vector satisfying the indicated inequalities strictly for every nonempty $S$ is attained exactly.
+\end{thm}
+
+This is an existence theorem for a choice of sample sites. It does not assert that every set of the right density works. It also leaves exact boundary attainment open in general. Even the scalar question can depend on the existence of exponential Riesz bases \cite{enstad,ortega}. Stability constants may deteriorate as a boundary is approached.
+
+\paragraph{Consequences.}
+The common face of the two regions is the base polytope $r(E)=F$, $r(S)\le f(S)$. Points on it are limits from both sides. A single system that is simultaneously stable and interpolating would require more. With nonnegative prices $c_{\pi(1)}\le\cdots\le c_{\pi(m)}$ the infimum of sampling cost is
+\[
+ \sum_{j=1}^m c_{\pi(j)}\big[f(A_j)-f(A_{j-1})\big],\qquad
+ A_j=\{\pi(1),\ldots,\pi(j)\}.
+\]
+Indeed the successive increments belong to the base by diminishing returns and saturate the necessary bounds on every complementary suffix. Write the cost as a nonnegative linear combination of suffix sums. This is the usual greedy principle \cite{edmonds}.
+
+\section{Local counting and leverage}\label{sec:trace}
+
+Write $P$ also for the orthogonal projection onto $\cH$. Its convolution kernel $K$ has square-integrable matrix entries. At a channel and site the evaluation vector is a translate of $P$ applied to a point mass, understood on the Fourier side. These vectors have squared norms $\int P_{ii}(\xi)\dd\xi$. We need a slightly more general local counting fact.
+
+\begin{lem}[Local trace]\label{lem:lev}
+Suppose a frame $(g_j)$ for $\cH$ consists of translates of finitely many fixed vectors in $\cH$, centered at $x_j\in X$. Assume a uniform bound on the number of centers in each unit cube, with multiplicities. Denote the frame operator by $S$ and put $\ell_j=\|S^{-1/2}g_j\|^2$. Uniformly over translates $Q$ of cubes as the side tends to infinity,
+\[
+   \sum_{x_j\in Q}\ell_j=F|Q|+o(|Q|).
+\]
+For a system with only a lower synthesis bound
+$\|\sum c_j g_j\|^2\ge a\sum |c_j|^2$ on finite sums, one instead has
+$\#\{j:x_j\in Q\}\le F|Q|+o(|Q|)$.
+\end{lem}
+
+\begin{proof}
+Set $T=P\ind_Q P$ on $\cH$. The convolution kernel identity or the Hilbert--Schmidt norm of $\ind_Q P$ gives
+\[
+ \tr T=F|Q|,\qquad
+ \tr(T-T^2)=\int_Q\int_{X\setminus Q}\|K(x-y)\|_F^2\dd y\dd x=o(|Q|).
+\]
+For each fixed displacement the fraction crossing the boundary tends uniformly to zero. Use dominated convergence. Let $G$ be the spectral projection of $T$ onto $[1/2,1]$. The scalar bound $|\ind_{[1/2,1]}(u)-u|\le2u(1-u)$ gives
+$\rank G=F|Q|+o(|Q|)$.
+
+The same crossing argument gives two more estimates.
+\begin{equation}
+ \sum_{x_j\in Q}\|\ind_{Q^c}g_j\|^2=o(|Q|),\qquad
+ \sum_{x_j\notin Q}\|\ind_Q g_j\|^2=o(|Q|).
+ \label{eq:cross}
+\end{equation}
+In fact, for each fixed function being translated and fixed displacement $z$, count the centers whose membership in $Q$ differs from that of their translate by $z$. There are $o(|Q|)$ for fixed $z$ and at most $O(|Q|)$ uniformly in $z$, by the unit-cube bound. Integrate against the squared modulus of the fixed function. This only uses square integrability.
+
+For the upper estimate project the Parseval frame $u_j=S^{-1/2}g_j$ onto $S^{-1/2}\Ran G$. The squared projected norms sum over all $j$ to $\rank G$. Squared distances of the inside vectors to this space sum to at most
+\[
+ a^{-1}\sum_{x_j\in Q}\|(I-G)g_j\|^2
+ \le 2a^{-1}\sum_{x_j\in Q}\|\ind_{Q^c}g_j\|^2,
+\]
+where $a$ is a lower frame bound. For the other direction project onto $S^{1/2}\Ran G$. A unit vector in this space has the form $S^{1/2}v$ with $v\in\Ran G$ and $\|v\|\le a^{-1/2}$. Its inner product with $u_j$ is that of $v$ with $g_j$. Squared projected norms of the outside vectors thus sum to at most
+\[
+ a^{-1}\sum_{x_j\notin Q}\|Gg_j\|^2
+ \le 2a^{-1}\sum_{x_j\notin Q}\|\ind_Qg_j\|^2.
+\]
+Use \eqref{eq:cross} in both directions. No localization of the inverse frame operator is assumed.
+
+For the last assertion take the synthesis map $B$ of the finite family inside $Q$. Its range has dimension equal to the number of these vectors, and $B(B^*B)^{-1/2}$ is an isometry. The squared Hilbert--Schmidt norm lost on applying $G$ to this isometry is bounded by $a^{-1}\sum_{x_j\in Q}\|(I-G)g_j\|^2=o(|Q|)$. The retained part is at most $\rank G$.
+\end{proof}
+
+\paragraph{Necessity in Theorem~\ref{th:regions}.}
+Uniform finite rates imply the unit-cube bound. For sampling restrict to fields supported on the channels in $S$. Their spectral dimension is $g(S)$. The projected measurements there are a frame, so the first assertion and $\ell_j\le1$ imply the lower cut. For interpolation the synthesis vectors have a lower bound since the analysis operator is onto. Those in $S$ belong to the subspace generated at each frequency by $P(\xi)e_i$ for $i\in S$. This subspace has integrated dimension $f(S)$. Apply the second assertion. The zero-space cases follow directly.
+
+\section{Thinning while protecting a frame on a subspace}\label{sec:protected}
+
+We use two existing results on frames. A bounded continuous frame on a separable Hilbert space admits a countable frame discretization \cite{fs}. We also use the following selector inequality, in the form given by Bownik and van Velthoven \cite[Theorem 2.2]{bv}, following \cite{selector}. For a Bessel family of bound 1 with squared vector norms at most $\alpha$, and pairwise disjoint index groups of size at least $k$, one can select one vector in each group with combined Bessel bound at most
+\[
+             (1/\sqrt{k}+\sqrt{\alpha})^2 .
+\]
+This is the only selection inequality needed below. The idea of using low leverage to remove frame elements follows \cite[\S5]{bv}. Here a designated part of the frame must survive every deletion.
+
+\begin{lem}[Protected selection]\label{lem:protected}
+Let $\cH_0\subseteq\cH$ be another translation-invariant space of the same kind, of spectral dimension $F_0$. Let $A$ and $B$ be indexed families of coordinate evaluations on $\cH$, with a uniform unit-cube count bound and bounded analysis. Suppose $A\cup B$ is a frame for $\cH$, and $A$ alone samples $\cH_0$ stably. For every $\eta>0$ there is $B'\subseteq B$ such that $A\cup B'$ remains a frame and
+\[
+                          D^+(B')\le F-F_0+\eta .
+\]
+Here the density counts all supplementary samples together. The case $A=\varnothing$, $\cH_0=0$ is allowed.
+\end{lem}
+
+\begin{proof}
+Use a constant weight $M\ge1$ on each vector in $A$. At any stage let $B_1$ be the remaining supplement and assume the combined family is still a frame. For $g_j$ in $A$, its weighted leverage is
+\[
+ \sup_{0\ne y\in\cH}
+ \frac{M^2|\langle y,g_j\rangle|^2}
+      {M^2\|A y\|^2+\|B_1 y\|^2}.
+\]
+This identity is Cauchy--Schwarz after applying the square root of the frame operator. Restrict the supremum to $\cH_0$. If $A$ there has squared lower bound $a_0>0$ and $B$ has squared upper bound $b$, choose $M^2a_0\ge b/\delta$. The result is at least $1/(1+\delta)$ times the leverage of the original restricted frame $A|_{\cH_0}$. This bound is valid for every stage.
+
+Apply Lemma~\ref{lem:lev} to the combined frame and the restricted one. For each stage, uniformly on large cubes,
+\begin{equation}
+ \sum_{j\in B_1,\ x_j\in Q}\ell_j
+ \le C|Q|+o(|Q|),\qquad C=F-\frac{F_0}{1+\delta}.
+ \label{eq:budget}
+\end{equation}
+If $F_0=0$ simply use $C=F$. Choose $\delta$ small enough that $C<\Delta:=F-F_0+\eta$. The remainder may depend on the stage. Its uniformity in the location of the cube is what matters.
+
+Here is the deletion argument in the form checked by the Lean counting lemma. Fix $0<\alpha<1$ with $C<\alpha\Delta$. Take a positive integer $k$ so large that $(1/\sqrt{k}+\sqrt\alpha)^2<1$. A supplement is called admissible when it is a subfamily of $B$ and, with the weighted protected family, is still a frame. Let $\mu$ be the infimum of supplementary upper densities among admissible supplements. This collection is nonempty. Suppose for contradiction that no admissible supplement has upper density at most $\Delta$, so $\mu\ge\Delta$.
+
+Put $e=(\Delta-C/\alpha)/(8k)>0$. Choose an admissible supplement of upper density below $\mu+e$. Tile space by sufficiently large fixed cubes with common volume $v$. By \eqref{eq:budget}, in every tile the supplementary count $n$ and leverage sum satisfy
+\[
+  n\le(\mu+e)v,\qquad
+  \sum_{\mathrm{supplement\ in\ tile}}\ell_j
+       \le \alpha(\Delta-4ke)v,\qquad 1\le ev.
+\]
+The second bound is possible because its density coefficient exceeds $C$. If $l$ supplementary rows in the tile have leverage at most $\alpha$, then $n-l\le(\Delta-4ke)v$. Split the $l$ rows into disjoint groups of $k$, ignoring the last incomplete group. On the normalized Parseval frame use the selector inequality simultaneously for all these groups over all tiles. If there are no groups, nothing has to be removed. Otherwise the removed family has upper frame bound strictly below one. The remaining system therefore still has a positive lower bound. Undo the Parseval normalization. No protected row has been touched.
+
+The retained count $m'$ in each tile satisfies
+\[
+ k m' \le kn-l+k\le (k-1)(\mu+e)v+(\Delta-4ke)v+kev
+       \le k(\mu-e)v.
+\]
+The first inequality uses the removal of $\lfloor l/k\rfloor$ rows. The last uses $\Delta\le\mu$. The same density bound $\mu-e$ holds for the new supplement on all large cubes in the limit, because the proportion of boundary tiles tends to zero and the tile counts are uniformly bounded. This contradicts the infimum. Finally remove the artificial weight. If two retained evaluations coincide on the same channel, merging them preserves stability since multiplicity is uniformly bounded.
+\end{proof}
+
+\paragraph{Scalar sampling on the lattice.}
+For a measurable $B_0\subseteq\TT^d$ take $\cH$ to have Fourier support $B_0$ and scalar output. Use all lattice evaluations as a Parseval frame and no protected rows. Lemma~\ref{lem:protected} provides a sampling subset of upper density at most $|B_0|+\eta$. For a null spectrum take the empty set. This scalar step also follows directly from \cite[Theorems 4.3 and 5.3]{bv}. The projected deltas have constant squared norm $|B_0|$, and both localization tails on the counting lattice are bounded by the square-summable tail of the Fourier coefficients of $\ind_{B_0}$. It is important here to allow arbitrary measurable partitions.
+
+\section{One ordering that respects every budget}\label{sec:round}
+
+We give the finite argument separately. It applies to real ranks, including integrals of integer-valued ranks. For a finite set $I$, let $h:2^I\to\RR$ be normalized, increasing, submodular and satisfy $h(\{i\})\le1$. For a vector $x$ on $I$ put $x(A)=\sum_{i\in A}x_i$ and define the base polytope
+\[
+ \cB(h)=\{x:x(A)\le h(A)\ (A\subseteq I),\ x(I)=h(I)\}.
+\]
+Every coordinate lies in $[0,1]$ by the singleton and complementary inequalities. Let $p:I\to E$ be a grouping, $I_S=p^{-1}(S)$, $I_j=I_{\{j\}}$. A greedy vector records the successive increases of $h$ along some ordering of $I$.
+
+\begin{lem}[Lift the caps]\label{lem:lift}
+For nonnegative caps $b_j$ there exists $x\in\cB(h)$ satisfying $x(I_j)\le b_j$ for every $j$ if and only if
+\begin{equation}
+       h(I)\le h(I_S)+b(E\setminus S)\qquad(S\subseteq E).
+       \label{eq:cuts}
+\end{equation}
+\end{lem}
+\begin{proof}
+Necessity follows by addition. For the reverse direction maximize $x(I)$ subject to the rank inequalities, the group caps and $x(I)\ge0$. This set contains zero and is compact, since $-h(I)\le x_i\le1$. At this stage negative individual entries are allowed. Among maximum points choose one with the fewest tight rank inequalities. Tight sets are closed under unions and intersections by submodularity. Let $T$ be their union.
+
+Each $i\notin T$ has its group at its cap, since otherwise one could increase $x_i$ slightly. If $j\in T$ were in the same group as $i\notin T$, move a small amount from $j$ to $i$. No tight set contains $i$, and at least one contains $j$. All previously strict inequalities stay strict for a sufficiently small move. This contradicts the choice of maximum point. Hence $T$ is a union of whole groups. Taking $S=\{j:I_j\subseteq T\}$ gives $x(I)=h(I_S)+b(E\setminus S)\ge h(I)$. Thus $x$ is a base. This is a partition-cap case of polymatroid intersection.
+\end{proof}
+
+\begin{lem}[Less than one per group]\label{lem:round}
+For every $x\in\cB(h)$ there is a greedy vector $z$ with
+\[
+                        |z(I_j)-x(I_j)|<1\quad(j\in E).
+\]
+\end{lem}
+\begin{proof}
+Initially retain all group totals as equalities. Within the current face cut out by previously fixed tight sets, choose a point $y$ with as many tight rank constraints as possible, keeping all remaining group totals exact. A nonzero direction preserving every tight sum and every remaining group sum is impossible. Otherwise follow it to a new tight constraint. The polytope is bounded and there are only finitely many inequalities.
+
+Partition $I$ into blocks by identical membership in the tight sets at $y$. Every vector whose sum on each block is zero preserves the tight sums. If there are $q$ remaining group totals, the group-sum map must be injective on that direction space of dimension $D=\sum_B(|B|-1)$, where $B$ ranges over the blocks. Hence $D\le q$. The number of indices in nonsingleton blocks is at most $2D$.
+
+Suppose every remaining group contains at least two such indices. Then $2q\le2D\le2q$. If $q>0$, all the nonsingleton indices belong to these groups. Their group-sum map has image in the hyperplane of total zero. This contradicts injectivity in dimension $q$. Thus for $q>0$ some group has at most one such index.
+
+A singleton block fixes its coordinate on every smaller face. For clarity, for each index $i$ let $C_i$ be the intersection of all tight sets containing it. This is tight and contains exactly the indices present whenever $i$ is present. If $i$ forms a singleton block, $C_i\setminus\{i\}$ is the union of the $C_j$ for $j\in C_i\setminus\{i\}$. Each such $C_j$ excludes $i$, or the two membership patterns would agree. The empty set is tight as well. The difference of the two tight sums fixes $y_i$. Also, an entry equal to 0 or 1 forms a singleton block, since its complement or singleton is tight, respectively.
+
+Fix all the current tight constraints and drop the group equation just identified. Its total can now move by strictly less than one. At most one coordinate can change, and that coordinate, if present, starts strictly between 0 and 1. Continue with the remaining groups. At $q=0$ every block is a singleton. Order the indices by decreasing number of tight sets containing them, breaking ties arbitrarily. Each prefix is a union of the $C_i$ for its members, hence tight. The final point is therefore greedy.
+\end{proof}
+
+The proof uses the classical tight-set structure of submodular bases and iterative relaxation. The accompanying Lean project formalizes both lemmas, including the strict inequality, and their scaled consequence. For real-valued rank functions this bound is dimension independent. For a rank function equal to one on every nonempty set and singleton groups, rounding the equal allocation among $m$ elements to a greedy vertex costs $1-1/m$ in the largest coordinate. A smaller universal constant is impossible.
+
+\section{The lattice construction}\label{sec:lattice}
+
+\subsection{Realizing an ordered list}
+
+Fix an ordering of the channels. Let $B_j$ be the set of frequencies where adding channel $j$ increases the rank of the rows seen so far. The measures $|B_j|$ are the greedy increments of $f$. These sets are measurable, for instance by testing minors of the rows of $P(\xi)$.
+
+Off $B_j$, the value in coordinate $j$ is a linear combination of the previous coordinates on $J(\xi)$. Choose the coefficients measurably by the Moore--Penrose inverse, using inverse minors on the rank strata if desired. The coefficients are finite almost everywhere but may be essentially unbounded. Given $\delta>0$, add to \emph{every} $B_j$ the same exceptional set of measure at most $\delta$ so that on the remaining region every required coefficient is bounded. This is possible by continuity of measure from above and the finite number of channels. Call the enlarged sets $B'_j$.
+
+On each channel separately use the scalar conclusion of Section~\ref{sec:protected} to choose a lattice sampling set for $B'_j$ of upper density at most $|B_j|+2\delta$. Decode in order. From earlier coordinates compute the part of channel $j$ off $B'_j$ exactly. The operator that does so is bounded in $L^2$. Subtract the samples of that part from the available data on channel $j$. Reconstruct the residual with the scalar frame and add the computed part. Restriction to any lattice subset has norm at most one. A finite composition of these operations is a bounded left inverse. This realizes every ordered list up to an arbitrarily small excess in each channel, including lists with zero increments.
+
+\subsection{Splitting the clocks}
+
+A single greedy order may spend too much on one sensor. Fix $N\ge1$. Reindex every physical channel by its first-coordinate residue modulo $N$.
+\[
+         y_{i,s}(k,n')=y_i(Nk+s,n'),\qquad 0\le s<N.
+\]
+This is a unitary permutation of sample coordinates. In the frequency representation of the new sequences,
+\begin{equation}
+ \widehat y_{i,s}(\eta)=\frac1N\sum_{l=0}^{N-1}
+ \exp\left(2\pi i s\frac{\eta_1+l}{N}\right)
+ \widehat y_i\left(\frac{\eta_1+l}{N},\eta'\right).
+ \label{eq:split}
+\end{equation}
+The formula follows by splitting the inverse Fourier integral into $N$ strips. At each $\eta$ the new fiber is a direct sum of $N$ old fibers followed by an invertible Fourier mixing acting separately on the $N$ copies of each channel. In particular every measurable section of the new fiber with finite norm is obtained from the old space, by the inverse mixing and change of variables.
+
+Let $h$ denote the integrated coordinate rank of this expanded fiber, on $I=E\times\{0,\ldots,N-1\}$. The mixing commutes with keeping all copies of the channels in $S$. Consequently
+\begin{equation}
+                h(I_S)=N f(S), \qquad h(\{(i,s)\})\le1
+                \quad\text{for a single phase }(i,s).
+                \label{eq:lift}
+\end{equation}
+If $r$ satisfies \eqref{eq:s}, the group caps $b_i=Nr_i$ satisfy \eqref{eq:cuts}. By the two finite lemmas there is a greedy ordering of the $mN$ phases whose increments $z$ obey
+\[
+                        z(I_i)/N < r_i+1/N.
+\]
+This is the assertion checked in Lean as \texttt{SensorRates.projected\_rates}.
+
+Apply the preceding ordered-list construction to these $mN$ channels. Interleaving their selected sites gives a stable design on the original lattice. Each physical upper density is at most the sum of its phase upper densities divided by $N$, hence is less than $r_i+1/N+2\delta$. For this count each phase sees a rectangle of side lengths $L/N+O(1),L,\ldots,L$. The cube density upper estimate applies by covering these rectangles by large fixed cubes with a negligible fraction left at the boundary, for each fixed $N$.
+
+\subsection{Exact rates, closure and interpolation}
+
+Here is a padding observation used several times. If a subset has upper density less than $a\le1$, it can be enlarged on the lattice to uniform density $a$. Choose a large fixed tile side $L$ so every tile contains at most $\lfloor aL^d\rfloor$ points. In the tile indexed by $k\in\ZZ^d$ prescribe the count
+\[
+             \lfloor (k_1+1)aL^d\rfloor-\lfloor k_1aL^d\rfloor .
+\]
+Fill unused sites to reach that count. Along each line of tiles the discrepancy is at most one by telescoping. Boundary tiles have negligible relative volume in a large translated cube. There is a dual operation of deleting sites when the lower density exceeds the target. For $a=1$ the whole lattice is available, and for $a=0$ the empty set suffices when deleting.
+
+For the closure, use the construction with $1/N+2\delta$ arbitrarily small, pad each coordinate to a slightly larger rate or to 1, and retain stability. If all the nonempty lower cuts are strict, first decrease every target a little while preserving the cuts and nonnegativity. Take $1/N+2\delta$ smaller than that decrease. Padding then gives the original rates exactly.
+
+For interpolation let $D$ be the coordinate projection onto the retained sites in the full sequence space. The map $D:\Ran P\to\Ran D$ is onto exactly when its adjoint is bounded below. Equivalently $\|(I-P)D\|<1$. Taking adjoints shows that this is precisely stable sampling by $I-D$ on $\Ran(I-P)$. For the complementary fibers,
+\[
+  \int\dim\left(J(\xi)^\perp\cap\CC^S\right)\dd\xi=|S|-f(S).
+\]
+Thus the same construction at complementary rates proves \eqref{eq:i}. This completes the lattice case of Theorem~\ref{th:regions}.
+
+\subsection{When can the masks be periodic?}
+
+Suppose that, for the chosen split and order, the expanded projections are continuous and every prefix rank is locally constant off a closed null set. This holds, for example, if the original projection is locally real analytic off a closed null set. Indeed after the finite splitting the entries are analytic away from the inverse images of those boundaries and the cuts used for torus representatives. On each connected open piece the exceptional loci for the ranks lie in finitely many proper analytic zero sets. There are at most countably many components. Including the removed boundary makes the resulting exceptional set closed and null.
+
+Cover the exceptional set by a finite union of open boxes of small measure. Outside this cover the needed generalized inverses are uniformly bounded by compactness, since their ranks are locally constant there. The enlarged pivot sets now have null boundaries. For such a scalar set $B_0$, take $p=M^d$ and $a=(1,M,\ldots,M^{d-1})$. The orbit $ka/p$ modulo one, $0\le k<p$, has one point in each elementary cube of side $1/M$ by the digits of $k$ in base $M$. A common translate has the same property for the translated mesh. The largest count $l$ in any translate of $B_0$ therefore satisfies $l/p\le |B_0|+o(1)$.
+
+Use labels $a\cdot n\bmod p$ and take $l$ consecutive labels. Folding by the period identifies at most $l$ active columns, with distinct nodes $\exp(2\pi i k/p)$. The consecutive rows give a Vandermonde system. There are finitely many column subsets, so stability holds for each fixed pattern. This scalar step needs no primality. Interleaving finitely many periodic masks preserves periodicity. Rational, strictly feasible target rates can be reached by enlarging a common period and filling the required number of unused positions. The complementary statement gives periodic interpolation.
+
+Regularity of the original coordinate ranks alone is insufficient for this argument. For two channels with $J(t)=\operatorname{span}(1,a(t))$ and continuous positive $a$, all original nonempty ranks are one. After splitting into two phases, observing phase zero of both channels produces a determinant proportional to $a(t+1/2)-a(t)$. Take $a=1$ on the first half-circle and on a closed nowhere dense positive-measure subset of the second, and $a>1$ in the remaining second-half gaps. The new zero set can have a boundary of positive measure.
+
+The distinction is substantive even for one scalar coordinate. An open dense spectrum on the torus can have arbitrarily small positive measure. Given a periodic mask, some common scalar period $q$ works in every lattice direction. The finite intersection of translates of the spectrum by all reciprocal shifts of $q\ZZ^d$ is open dense. Every column is present on a positive-measure set. A proper periodic mask loses rank there, although irregular designs can approach the measure of the spectrum.
+
+\subsection{An exact result on an aligned frequency grid}\label{sec:finite}
+
+There is an important case in which the slack can be removed. Suppose on $\TT^d$ that $J$ is constant almost everywhere in each cell of a finite axis-aligned grid with rational endpoints. Every rational vector in \eqref{eq:s} is attained by periodic sampling. Every rational vector in \eqref{eq:i} is attained by periodic interpolation. At a rational point of the common base one periodic design does both.
+
+Use a common subdivision into $M^d=N$ boxes of side $1/M$ fine enough to refine the given grid and make every $n_j=Nr_j$ integral. Split all spatial coordinates into phases modulo $M$. The fiber relation is a tensor version of \eqref{eq:split}. The input is now the same direct sum of $N$ subspaces at almost every frequency. In each channel the transform on the box indices is an invertible finite Fourier transform, followed by unit row phases depending on the within-box frequency. The constant factor from normalization is harmless.
+
+The rank of a set of these phase rows is an ordinary integer rank, unchanged by the row phases. On whole groups it is $Nf(S)$. Apply Lemmas~\ref{lem:lift} and~\ref{lem:round} with caps $n_j$. Greedy increments are zero or one and each group count is strictly below $n_j+1$, hence at most $n_j$. The accepted rows form a basis, since a row is accepted exactly when it increases the span. One fixed nonsingular finite system, up to row phases, gives a uniform inverse. Add arbitrary rows to reach the desired per-group counts. At total $NF$ there is nothing to add, and the basis also interpolates all data. Apply the same argument to the orthogonal complement for the interpolation statement.
+
+This proof works for any invertible within-channel mixing of the box values before the harmless unit row factors. The exact finite selection result and the grouped rank identity for arbitrary invertible mixing are separately checked in Lean. In the one-dimensional Fourier specialization the phases are actual roots of unity. Passing from finite matrices to functions on a continuum of within-box frequencies is part of the written proof.
+
+For continuous signals the same conclusion applies when the spectral space, after conversion to a common clock, satisfies the aligned-grid and rational-rate hypotheses. See the first paragraph of Section~\ref{sec:unbounded}.
+
+
+\section{Continuous space, including unbounded spectra}\label{sec:unbounded}
+
+\subsection{The bounded core}
+
+Suppose first $U$ is bounded. Place it in a half-open frequency cube of side $L$ after a common modulation. Take samples on the clock $L^{-1}\ZZ^d$. After scalar normalization this is the Fourier series isometry on that cube. In frequency coordinates $\eta\in[0,1)^d$ the new fiber is $J(L\eta+\xi_0)$ with zero extension where needed. Its integrated ranks are $f(S)/L^d$ and physical sampling densities are lattice rates multiplied by $L^d$. Modulation only changes sample phases. We may choose $L$ large enough to put every desired rate strictly below $L^d$. The lattice assertion gives the bounded case.
+
+\paragraph{Why a further step is needed.}
+For an unbounded spectrum of finite measure a lattice can have arbitrarily large folding multiplicity. Even an upper sampling estimate can fail. The next steps keep an accurate design for a bounded core, make it Bessel on the entire space and add only a low-density supplement. All constants may depend on the chosen core.
+
+\subsection{A supply of sites that is Bessel on the full band}
+
+If the spectral union has measure zero, every finite uniform sampling rate vector is trivial to realize, and only the zero interpolation vector is possible. For the other cases, write $\mathrm{PW}_U$ for the scalar space with spectrum $U$, and suppose $|U|>0$. Its point evaluations form a bounded continuous Parseval frame. By the discretization theorem \cite{fs} there is a countable frame of evaluations. Repetitions have uniformly bounded multiplicity because vector norms are the positive constant $\sqrt{|U|}$ and the family is Bessel. Merge equal points to obtain a scalar frame on a set $B$.
+
+This set has a uniform local count bound. Test its upper estimate on translates of the reproducing kernel at zero, whose modulus is bounded away from zero in a neighborhood of the origin. It is also relatively dense by Lemma~\ref{lem:lev}, since the count in each large cube is at least the sum of its leverages. For any $\delta>0$ finitely many translates of $B$ therefore form a $\delta$-net, by taking a finite $\delta$-net of the bounded region of possible displacements. Their union remains Bessel on $\mathrm{PW}_U$ by translation invariance. Arbitrarily many mutually disjoint translates of $B$ can be chosen one at a time, avoiding a countable difference set. We will only need finitely many.
+
+Use these supplies independently on each channel. Since the spaces under consideration are subspaces of $m$ copies of $\mathrm{PW}_U$, the upper bounds pass to them. Sampling every full channel on $B$ gives a frame on $\cH$.
+
+\subsection{Small changes of sites on a bounded core}
+
+Any subset of a fixed lattice can be moved by at most $\delta$ per point into the net, choosing $\delta$ less than a third of the lattice spacing. The points remain distinct and the uniform density, whenever present, is unchanged. For functions with spectrum in a fixed bounded set, the change in analysis operator has norm at most $C\delta$.
+
+To check the last assertion, use the fundamental theorem of calculus along each displacement segment and Cauchy--Schwarz in the segment parameter. At each parameter the displaced sites have uniformly bounded local counts. They obey a common upper sampling bound on the bounded band. In detail, write $u=\phi*u$ with $\phi$ Schwartz and $\widehat\phi=1$ there. Then
+\[
+ |u(y)|^2\le\|\phi\|_1\int |\phi(y-z)|\,|u(z)|^2\dd z.
+\]
+The translated absolute kernels sum uniformly by rapid decay and the local count bound. Apply this to each first derivative and use its bounded Fourier multiplier on the band. This proves the claimed perturbation estimate after summing and integrating. A sufficiently small perturbation preserves either a lower analysis bound or a lower adjoint bound on that core.
+
+\subsection{Finish the sampling and interpolation constructions}
+
+For a strictly feasible sampling vector choose $\eta>0$ so that lowering every rate by $4\eta$ still leaves positive rates and strict cuts. Truncate $U$ to a large cube and let $\cH_0$ be the resulting bounded core. Choose it so that $F-F_0<\eta$. The necessary lower cuts can only decrease under truncation because $g(S)$ integrates a nonnegative dimension. Sample the core at the reduced rates on a common fine clock, then move the points as above. This gives a protected family $A$ that is Bessel on $\cH$ and a frame on $\cH_0$.
+
+Apply Lemma~\ref{lem:protected} using the full-channel frame built from $B$ as supplement. The additional upper density over all channels is less than $2\eta$. The union is stable on the full space and still has upper density strictly below each target. To pad, take a Bessel net much finer than required. Each sufficiently large tile contains more distinct available sites than the target count, as is seen by covering its interior by the small balls of the net. Form the same floor-difference counts as in Section~\ref{sec:lattice}. Adding subsets of a Bessel family keeps the upper bound. This gives exact uniform rates. Any vector on the allowed boundary can be approached by first increasing each rate a little.
+
+For a vector satisfying the upper cuts strictly, truncate the spectrum sufficiently far out that every upper cut remains strict. There are finitely many cuts. Obtain an interpolating design on the bounded core, then move into the Bessel net. The restriction of the resulting operator to the core remains onto and the operator on the full space is bounded. To approach a boundary vector, retain only channels with positive target rates and shrink these rates by a common factor slightly below one. Every nonempty cut among those channels is then strict. To justify the omission, use the following projection step.
+
+\paragraph{Projection when some channels are omitted.}
+Let $I$ be the retained channels. At a frequency use the map $\pi_I:J(\xi)\to\CC^I$. Discard the frequencies outside a large bounded cube and those with a positive singular value smaller than $\delta$. As the cube grows and $\delta\downarrow0$, the discarded rank integrals for every subset of $I$ tend to zero by dominated convergence. On what remains there is a measurable right inverse on the range, of norm at most $1/\delta$. Apply strict interpolation to that bounded range with channel set $I$ and lift each interpolant. The empty target is immediate. This completes Theorem~\ref{th:regions}.
+
+\section{Linear time-invariant channels}\label{sec:mimo}
+
+We now distinguish inputs from outputs. Let the input consist of finitely many scalar signals with measurable spectral supports $U_k\subset\RR^d$ of finite measure. Write $n(\xi)$ for the number of active inputs. Let $H(\xi)$ be a measurable matrix with $m$ output rows and the active input columns. Assume each active entry is square integrable on its input support. Thus each output value is defined by the absolutely convergent inverse Fourier integral of $H(\xi)\widehat x(\xi)$. Every sample is a bounded functional on the input Hilbert space, and each row's evaluation kernels are translates of one fixed $L^2$ vector. We allow unbounded supports and essentially unbounded entries.
+
+Put
+\[
+   I=\{i:\|H_i(\xi)\|\text{ is essentially bounded}\},\qquad
+   f_H(S)=\int\rank H_S(\xi)\dd\xi,\qquad
+   F_{\rm in}=\int n(\xi)\dd\xi.
+\]
+Norms and singular values refer only to the active columns. For a lower bound on $H_I$ require the inequality on the full active input space, including any null directions.
+
+\begin{thm}[Per-output rates]\label{th:mimo}
+For nonnegative, finite uniform rates the following statements hold.
+\begin{enumerate}[label=\textnormal{(\alph*)}]
+\item Stable sampling of the \emph{inputs} is possible for some rates exactly when $H_I$ has a uniform positive lower bound almost everywhere on the active inputs. In that case the closure of achievable stable sampling vectors is
+\begin{equation}
+ r_{E\setminus I}=0,\qquad
+ r(S)\ge F_{\rm in}-f_H(I\setminus S)\quad(S\subseteq I).
+ \label{eq:mimos}
+\end{equation}
+The vectors with strict inequalities for all nonempty $S\subseteq I$ are attained.
+\item Under the consistency convention of \cite[Definition 3]{vb}, every square-summable array on the selected sites must be interpolated by some input. The closure of the attainable vectors is
+\begin{equation}
+                         r(S)\le f_H(S)\qquad(S\subseteq E).
+                         \label{eq:mimoi}
+\end{equation}
+Strict inequalities on all nonempty subsets of the positive-rate channels suffice for exact attainment.
+\item If consistency also requires that sampling be bounded on all inputs, impose $r_{E\setminus I}=0$ as well. The same strict sufficiency holds on the retained channels.
+\end{enumerate}
+\end{thm}
+
+For an essentially bounded and uniformly left-invertible active transfer matrix, \eqref{eq:mimos} and \eqref{eq:mimoi} are the two familiar joint cut regions \cite[eqs.\ (17), (23)]{vb}. At a boundary, a channel losing a singular value can force a strict inequality for any one design. Statements about closure allow the constants to deteriorate along a sequence of designs.
+
+\begin{proof}
+First suppose the sample map on all inputs has a squared upper bound $b$. For test inputs supported where every active matrix entry is bounded, all the output functions belong to $L^2$. Apply the sampling inequality to translates of the input and average over a growing cube of translations. For each channel the average becomes the integral of the squared output against the normalized sample count in a translated cube. Uniform density and the uniform count bound justify convergence. We obtain
+\[
+        \sum_i r_i\|H_i\widehat x\|_2^2\ \le\ b\|\widehat x\|_2^2.
+\]
+A squared lower sampling bound $a$ similarly yields a lower bound for this expression. Exhaust the spectrum by these test sets. Testing simple functions on each of the finitely many active-column strata, and a countable dense family of coefficient vectors there, gives the pointwise matrix inequalities almost everywhere. In particular any row of positive rate must be essentially bounded. If sampling is stable, the bounded rows jointly have a uniform lower bound.
+
+To obtain \eqref{eq:mimos}, restrict to the input space with fibers $\ker H_{I\setminus S}(\xi)$ inside the active input space. Its spectral dimension is $F_{\rm in}-f_H(I\setminus S)$. Only channels in $S$ or outside $I$ can contribute. The latter have zero rate. The projected frame is a family of translates of finitely many $L^2$ kernels, so the leverage count in Lemma~\ref{lem:lev} gives the claimed inequality. Conversely, when the uniform lower bound holds, the bounded-output map $H_I$ identifies the inputs by a bounded isomorphism with the output space of fibers $\Ran H_I(\xi)$. Its inverse on that space is the measurable pseudoinverse. Apply Theorem~\ref{th:regions} and omit the remaining channels. This proves part (a).
+
+For (b), even without a Bessel assumption the operator from inputs to sample sequences is closed on its natural domain of inputs giving square-summable samples. Indeed each individual sample is continuous. By the open mapping theorem on the domain with the graph norm, surjectivity gives a solution of norm at most $C$ for any unit data vector. Pairing solutions with finitely supported coefficient vectors gives a lower synthesis bound $1/C^2$ for the sampling vectors. For the rows in $S$ their pointwise spectral span is contained in $\Ran(H_S(\xi)^*)$ in input coordinates. Its integrated rank is $f_H(S)$. The second assertion of Lemma~\ref{lem:lev} gives \eqref{eq:mimoi}.
+
+For sufficiency retain the positive-rate rows $L$ only. The empty target is immediate. On a growing bounded cube keep the part where the active matrix $H_L$ has norm at most $M$ and all nonzero singular values at least $1/M$. The rank integrals of all subfamilies converge to their original values as both bounds grow. For strict cuts choose finite bounds preserving the inequalities. Interpolate in the resulting bounded output space by Theorem~\ref{th:regions}, and lift by the pseudoinverse of $H_L$ there, extending the input by zero elsewhere. Shrinking positive rates proves the assertion about the closure. Finally, if $L\subseteq I$ is required, move the bounded-core design into a Bessel net for the union of the input supports as in Section~\ref{sec:unbounded}. The bounded-core interpolation survives and the full sampling operator is bounded. The averaging argument already gave the matching necessity for (c).
+\end{proof}
+
+The two conventions in (b) and (c) genuinely differ. On $(0,1)$ take $H(\xi)=\xi^{-1/4}$. It is square integrable but essentially unbounded. Given any square-summable sequence on the integers, take its Fourier series $\widehat y$ on $(0,1)$ and choose $\widehat x(\xi)=\xi^{1/4}\widehat y(\xi)$. Every requested sample is attained. Boundedness on the entire input space fails, as the translation average also shows.
+
+\section{Three checks on the scope}\label{sec:examples}
+
+\subsection{Identical rate regions, disjoint working schedules}
+
+On $\ZZ$ take $u,v$ arbitrary in $\ell^2$. Sensors $A$ and $B$ return $u$ and $v$. Sensor $C$ returns $u+Hv$, with $H$ a Fourier multiplier whose values on the three consecutive thirds of $[0,1)$ are either $(1,1,1)$ or $(1,-2,1)$. At almost every frequency any two rows span the inputs. Thus for \emph{both} systems $f(S)=\min(2,|S|)$. The balanced rate vector is $(2/3,2/3,2/3)$.
+
+Omit one clock phase for each sensor. Call the omitted residues $a,b,c$, respectively, so there are $3^3=27$ designs. For the flat multiplier exactly six work. Every tick must have two different sensors, forcing $a,b,c$ to be distinct. For the striped multiplier exactly twelve work, and none of the first six does.
+
+To see why, put $\zeta=\exp(2\pi i/3)$. In each folded group, zero data from the first two channels leave coefficients $U_k=\alpha\zeta^{-ak}$ and $V_k=\beta\zeta^{-bk}$ for $k=0,1,2$. On a measured $C$ label $s$ the remaining equation after division by three is
+\[
+   \alpha\ind_{s=a}+\beta\frac13\sum_{k=0}^2 h_k\zeta^{(s-b)k}=0.
+\]
+For the striped multiplier the second coefficient vanishes precisely at $s=b$. The $a$ label must be measured and the other measured label must differ from $b$. Equivalently $a\ne c$ and $b\in\{a,c\}$. This gives $3\cdot2\cdot2=12$ designs. Full rank holds uniformly since the matrices are constant up to row phases. A failed rank test holds over a whole interval.
+
+\begin{center}
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+Tick 0 & Tick 1 & Tick 2 & Flat & Striped\\
+\midrule
+$A,B$ & $B,C$ & $C,A$ & Works & Fails\\
+$A,B,C$ & $B,C$ & $A$ & Fails & Works\\
+\bottomrule
+\end{tabular}
+\end{center}
+The companion script \texttt{compare\_clocks.py} checks all 27 six-by-six determinants over the integers adjoined with a cube root of unity.
+
+
+\paragraph{A real three-slot version.}
+Absorb the common row phases and use inverse Fourier coordinates for the three bins. In the striped case the multiplier is $I-3e_1e_1^*$ on bins indexed by $0,1,2$. On clock phases it becomes $I-ww^*$ with $w_r=\zeta^r$. Multiply every channel in slot $r$ by $\zeta^{-r}$. These unit changes preserve the locations of all zeros. The two models now read
+\[
+  C_r=U_r+V_r \quad\text{or}\quad C_r=U_r-\sum_{s\ne r}V_s,
+\]
+with $A_r=U_r$ and $B_r=V_r$ in both. The companion interactive file uses these rephased coordinates. At a failed pattern it shows an explicit nonzero six-vector with zero recorded data.
+
+
+\subsection{A longer clock changes the answer}\label{sec:longclock}
+
+The impossibility of a common three-tick design does not survive a change of period. In fact there is a common design with the same rates for \emph{every} period $N=3q$ with $q\ge2$.
+
+Let $A_0,B_0,C_0$ denote the omitted sets, each of size $q$. For the flat mix the three sets must partition the $3q$ ticks. For the striped mix let $K$ be its action on the phase coordinates, with the common within-bin row factors removed. Write $\rho=\exp(2\pi i/N)$. Then
+\[
+ K_{rs}=\ind_{r=s}-\frac1q\sum_{k=q}^{2q-1}\rho^{k(r-s)} .
+\]
+In particular $K_{rr}=0$. The unknown $U$ coordinates have indices in $A_0$ and the unknown $V$ coordinates have indices in $B_0$. To recover the former, $A_0$ must be disjoint from $C_0$. If these sets are disjoint, first use the $C$ readings on $R=(A_0\cup C_0)^c$ where $U$ is known. The square matrix for the remaining $V$ values is $K_{R,B_0}$. Its invertibility is necessary and sufficient. Indeed a null vector there could be hidden by choosing the missing $U$ values on $A_0$ to cancel all other measured mixtures. For a common design $R=B_0$, so only the principal submatrix matters.
+
+\paragraph{Six ticks.}
+Here $q=2$. There are $\binom62^3=3375$ schedules and 90 flat successes. The off-diagonal entry $K_{rs}$ vanishes just for opposite ticks. Thus 12 of the 15 choices for $B_0$ work in a common design. Each permits six choices for $A_0$, giving \textbf{72 common schedules}. For example, take $A_0=\{2,3\}, B_0=\{0,1\}, C_0=\{4,5\}$.
+
+The striped mix alone permits 1044 schedules. For disjoint $R,B_0$ the two-by-two submatrix is a product of two invertible two-point Vandermonde matrices up to nonzero diagonal factors. If they share a tick, its diagonal is zero and both off-diagonal entries must be nonzero. For each of the three opposite $R$ only the six disjoint pairs work. For each of the other twelve, six disjoint pairs, six sharing a single tick and the identical pair work. In either case there are six choices of $A_0$ outside $R$, with $C_0$ then fixed. This gives $6(3\cdot6+12\cdot13)=1044$. The script also checks every original twelve-by-twelve determinant for vanishing by integer-pair elimination.
+
+\paragraph{Construction for all longer periods.}
+Write $l=\lfloor q/2\rfloor$. Use the following $B_0$ and split the remaining ticks arbitrarily into two equal parts for $A_0,C_0$.
+\[
+ B_0=\{3j,3j+1:0\le j<l\}
+ \quad\text{with the additional tick }N-1\text{ if }q\text{ is odd}.
+\]
+We prove $K_{B_0,B_0}$ invertible. For $r\ne s$, summing the geometric series and removing a diagonal unitary conjugation gives
+\[
+  -\frac{\sin(\pi(r-s)/3)}{q\sin(\pi(r-s)/N)} .
+\]
+Write $r=3k+c_r$, $c_r\in\{0,1,2\}$. Remove the signs $(-1)^k$ by another diagonal conjugation. Set $\theta_r=\pi(r-(N-1)/2)/N$ and $t_r=\tan\theta_r$. The angles lie in $(-\pi/2,\pi/2)$ and $t_r$ is strictly increasing. Use $\sin(\theta_r-\theta_s)=(t_r-t_s)\cos\theta_r\cos\theta_s$. Invertible diagonal scalings and a common factor reduce the matrix to
+\[
+ M_{rs}=\frac{\operatorname{sgn}(c_s-c_r)}{t_r-t_s}\quad(r\ne s),
+ \qquad M_{rr}=0.
+\]
+Thus equal residue classes give zero blocks. Put $x_i=t_{3i}$ and $y_i=t_{3i+1}$. On the first two classes the matrix in grouped order is
+$\left(\begin{smallmatrix}0&T\\T^t&0\end{smallmatrix}\right)$ with $T_{ij}=1/(x_i-y_j)$. This Cauchy matrix is invertible. A linear combination of the fractions $1/(w-y_j)$ vanishing at all $x_i$ would have numerator of degree at most $l-1$ with $l$ distinct roots, forcing all residues to vanish. This proves the even case.
+
+In the odd case $q\ge3$ add $z=t_{N-1}$, with new column $(a,b,0)^t$ where $a_i=1/(x_i-z)$ and $b_j=1/(y_j-z)$. The final Schur complement is $-2b^tT^{-1}a$. Put $v=T^{-1}a$. For a suitable constant $C$,
+\[
+ \frac1{w-z}-\sum_j\frac{v_j}{w-y_j}
+ = C\,\frac{\prod_i(w-x_i)}{(w-z)\prod_j(w-y_j)} .
+\]
+Clearing denominators on the left gives a polynomial of degree at most $l$ vanishing at the $x_i$ and nonzero at $z$. Its value at $z$ fixes $C$. Compare constant terms of the Laurent expansions at $z$, where the common residue is one. This yields
+\[
+ b^tT^{-1}a=\sum_i\left(\frac1{z-x_i}-\frac1{z-y_i}\right)<0,
+\]
+because $x_i<y_i<z$ for every $i$. The Schur complement is nonzero. This proves the claim without any assertion of a uniform condition number in $q$.
+
+\subsection{An unattainable boundary vector}
+
+On $(0,1)$ take one input and transfer rows $1$ and $\xi$. The sampling cuts allow $(0,1)$. Yet the averaged lower estimate in Section~\ref{sec:mimo} would give $a\le \xi^2$ almost everywhere, impossible for $a>0$. Every $(\eta,1)$ with $\eta>0$ is attainable. Thus one cannot delete the word \emph{closure} from the result. A very cheap channel that is weak on part of the spectrum can also make a near-minimum cost plan sensitive to noise.
+
+\subsection{The connection to the seven-site problem}
+
+On $\ZZ^3$ consider the sequences of heights, three normalized slopes and six independent normalized second derivatives of a field band-limited to $|\xi|^2<3/4$. The ten-channel fiber is the span of the ten monomials of degree at most two evaluated on the aliases, arranged as columns. In a folded unit cell each coordinate has two candidate values at most. Index the aliases by which coordinates switch away from the value nearest zero. Every subset of an allowed switch set is allowed. A triple cannot occur by the strict ball inequality.
+
+Take all heights first, all slopes next, then all mixed derivatives. The coordinate-square rows bring no further rank, since each coordinate takes at most two values. Centering the factors at the nearest choice makes the remaining rows triangular in the switch sets. The single and pair increments are therefore the volumes $u$ and $v$ of the corresponding switch regions. With $R=\sqrt3/2$,
+\[
+ v=\left|\{(x,y,z):(1/2+|x|)^2+(1/2+|y|)^2+z^2<R^2\}\right|,
+ \qquad 1+3u+3v=\tfrac{4\pi}3R^3 .
+\]
+Thus $1,u,u,u,v,v,v$ for the seven useful channels and zeros for the pure second derivatives form a limiting rate vector. Other prices give other greedy orders. A requirement to buy complete Hessians together is a constraint on sets of sites, stronger than a constraint on the rates. The present theorem does not impose that extra rule.
+
+\section{What has and has not been checked}
+
+\paragraph{History.}
+Venkataramani's thesis \cite[Chapter 4 and \S7.1.2]{thesis} describes the contra-polymatroid inequalities and asks whether the outer rate bounds can be approached. The subsequent paper \cite{vb} proves the necessary density conditions. Tests of a fixed periodic scheme, such as those in \cite{periodic}, do not themselves establish sufficiency of the rate inequalities. Related work on jointly bandlimited graph signals \cite{graph} treats a structured setting. Modern near-critical frame results \cite{bv} are key to the present approach.
+
+\paragraph{Logical status.}
+The accompanying Lean project checks the finite statements in Section~\ref{sec:round} and the conclusion about grouped greedy increments given the block-rank identity \eqref{eq:lift}. Lean also checks the finite selection statement with arbitrary invertible channel mixing, the one-dimensional Fourier specialization in Section~\ref{sec:finite}, and the three-tick classification directly from the Fourier multipliers. The abstract deletion argument in Section~\ref{sec:protected} is checked conditional on the selector and large-tile bounds. The kernel, trace and frame estimates, passage to a continuum, and longer-clock argument are written proofs. Integer calculations independently check the three- and six-tick examples and test the common construction through 240 ticks. See the accompanying proof guide for the exact statements and replay instructions.
+
+\paragraph{Attribution.}
+This investigation grew out of the question behind \href{https://github.com/mmokshadevi/seven-sites}{Seven Sites}. The proofs and code were developed with Astra in Codex. A second Codex discussion independently scrutinized the initial phase argument and proposed the protected-frame strategy in Section~\ref{sec:protected}. This manuscript is an invitation to check the proof and identify prior equivalents. The statement about an earlier research question is historical. We have not established that the question remained open until this work.
+
+\newpage
+\paragraph{Remaining questions.}
+Which boundary vectors admit exact sampling with a prescribed positive lower frame bound? Can the rates be achieved with an efficient periodic pattern when only a limited set of channel bundles can be purchased? What additional hypotheses give a practical bound on the period or the number of phase changes?
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{thesis}
+R. C. Venkataramani.
+\href{https://mandolinraman.github.io/pubs/thesis.pdf}{\emph{Sub-Nyquist Multicoset and MIMO Sampling: Perfect Reconstruction, Performance Analysis, and Necessary Density Conditions}}.
+PhD thesis, University of Illinois at Urbana-Champaign, 2001. See especially \S7.1.2.
+
+\bibitem{vb}
+R. Venkataramani and Y. Bresler.
+\href{https://doi.org/10.1109/TIT.2004.831755}{Multiple-input multiple-output sampling: necessary density conditions}.
+IEEE Transactions on Information Theory 50 (2004), 1754--1768.
+\href{https://mandolinraman.github.io/pubs/MIMO-sampling-NDC.pdf}{Author's copy}.
+
+\bibitem{periodic}
+R. Venkataramani and Y. Bresler.
+\href{https://doi.org/10.1109/TSP.2003.819001}{Sampling theorems for uniform and periodic nonuniform MIMO sampling of multiband signals}.
+IEEE Transactions on Signal Processing 51 (2003), 3152--3163.
+
+\bibitem{edmonds}
+J. Edmonds. Submodular functions, matroids, and certain polyhedra.
+In \emph{Combinatorial Structures and Their Applications}, 1970, pp.~69--87.
+
+\bibitem{fs}
+D. Freeman and D. Speegle.
+\href{https://arxiv.org/abs/1611.06469}{The discretization problem for continuous frames}.
+Advances in Mathematics 345 (2019), 784--813.
+
+\bibitem{selector}
+M. Bownik. \href{https://arxiv.org/abs/2405.18235}{Selector form of Weaver's conjecture, Feichtinger's conjecture, and frame sparsification}. See also the selector statement in \cite[Theorem 2.2]{bv}.
+
+\bibitem{bv}
+M. Bownik and J. T. van Velthoven.
+\href{https://arxiv.org/abs/2509.11887v2}{Frame redundancy and Beurling density}.
+arXiv:2509.11887v2, 2025. Especially Theorems 2.2, 4.3, 5.3 and 6.2.
+
+\bibitem{enstad}
+U. Enstad and J. T. van Velthoven.
+\href{https://arxiv.org/abs/2511.20438}{Exponential frames and Riesz sequences at the critical density}.
+arXiv:2511.20438.
+
+\bibitem{ortega}
+J. Ortega-Cerdà.
+\href{https://arxiv.org/abs/2609.18426}{There are no Riesz bases of exponentials in balls and triangles}.
+arXiv:2609.18426, 2026.
+
+\bibitem{graph}
+H. Sheng, H. Feng, J. Yu, F. Ji and B. Hu.
+\href{https://arxiv.org/abs/2508.21412}{Sampling theory of jointly bandlimited time-vertex graph signals}.
+arXiv:2508.21412. See \S4.2.
+\end{thebibliography}
+
+\end{document}

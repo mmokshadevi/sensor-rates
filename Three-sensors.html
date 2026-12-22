@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three sensors, three ticks | Sensor rates</title>
+<meta name="description" content="All 27 schedules for two systems with the same limits on sampling rates. Change the clock and find a hidden signal.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--paper:#fbf9f4;--panel:#fffefa;--ink:#172e35;--muted:#4e6266;--hair:#d1dbd6;--teal:#08695f;--red:#983e27;--wash:#e4f2eb;--warm:#f6e8df;--faint:#f1f0eb;--sans:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;--serif:Georgia,Cambria,serif}
+@media(prefers-color-scheme:dark){:root{--paper:#101b1f;--panel:#17272d;--ink:#e7f2ef;--muted:#b7cdcb;--hair:#436061;--teal:#83dfc8;--red:#ffab87;--wash:#1d3b39;--warm:#492f26;--faint:#22353b}}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 var(--sans)}
+main,header,footer{max-width:980px;margin:auto;padding:0 40px}
+a{color:var(--teal);text-underline-offset:.2em}
+button{color:inherit;font:inherit;cursor:pointer;background:var(--panel);border:1px solid var(--hair);border-radius:8px;min-height:44px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button:hover{border-color:var(--teal)}
+header,footer,.presets,.status,.legend,.resulttitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer,.status,.resulttitle{justify-content:space-between}
+header,footer{padding-block:18px;border-bottom:1px solid var(--hair);color:var(--muted);font-size:.84em}
+header b{font-size:1.04em;color:var(--ink)}header b span{font-size:1.5em;color:var(--red);vertical-align:-.08em}
+footer{border-top:1px solid var(--hair);border-bottom:0;margin-top:3em;padding-bottom:38px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.12;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(2.6rem,6.8vw,4.7rem);margin:.33em 0;letter-spacing:-.045em}
+h2{font-size:clamp(1.95rem,4.4vw,2.9rem);margin:1.32em 0 .45em}
+h3{font-size:1.7em;margin:0;color:var(--ink)}
+h1 em,.formula em{color:var(--teal)}
+.kicker{color:var(--red);font-size:.76em;letter-spacing:.13em;text-transform:uppercase;font-weight:bold;margin:48px 0 0}
+.lede{font:1.42em/1.45 var(--serif);margin-bottom:1.1em;color:var(--muted);max-width:800px}
+p{margin:.8em 0}.prose{max-width:785px}
+small,.tiny{color:var(--muted);font-size:.84em;line-height:1.48}
+.mainbox,.result,details{border:1px solid var(--hair);border-radius:14px;background:var(--panel);padding:clamp(16px,2.2vw,26px)}
+.mainbox{margin:1.4em 0 .85em}
+.presets button{border-radius:30px;font-weight:600;font-size:.87em;padding:.6em 1em}
+.presets button[aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.schedule{display:grid;grid-template-columns:1.32fr repeat(3,1fr);align-items:center;gap:7px;margin:1.2em 0}
+.sname b{display:inline-block;width:2em}.sname{font-size:.93em;font-weight:500;line-height:1.2}
+.schedule .head{font-size:.84em;color:var(--muted);text-align:center}
+.slot{font-size:.9em;padding:.55em .2em;font-weight:600;min-height:50px;border:1px dashed var(--hair);color:var(--muted)}
+.slot[aria-pressed=true]{background:var(--wash);color:var(--teal);border:1px solid var(--wash)}
+.slot[aria-pressed=true]:hover,.slot:hover{border:1px solid var(--teal)}
+.slot i{font-style:normal;margin-right:6px}
+.status{border-top:1px solid var(--hair);padding-top:14px;color:var(--muted);font-size:.91em}
+.status b{color:var(--ink)}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.result{font-size:.94em}
+.resulttitle{gap:.65em}
+.verdict{display:inline-block;color:var(--teal);background:var(--wash);padding:.38em .7em;border-radius:20px;font-weight:bold;font-size:.86em}
+.lost .verdict{color:var(--red);background:var(--warm)}
+.formula{font:1.25em/1.4 var(--serif);padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.equations{font-family:var(--serif);color:var(--teal);font-size:1.2em}
+table{width:100%;margin-top:.7em;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:.93em;text-align:center}
+th,td{font-variant-numeric:tabular-nums;padding:.25em .4em;border-radius:5px}
+th{font-weight:600;color:var(--muted)}td{background:var(--faint)}td.on{background:var(--wash);color:var(--teal)}
+td.secret{background:var(--warm);color:var(--red);font-weight:bold}
+.sub{font-weight:bold;letter-spacing:.06em;font-size:.73em;color:var(--muted);text-transform:uppercase}
+.answer{margin-top:16px;line-height:1.46}
+#all{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:1.25em 0}
+#all button{font:600 .93em/1 var(--sans);font-variant-numeric:tabular-nums;padding:.6em .2em;line-height:1.32}
+#all button[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:1px}
+#all button::after{display:block;font-size:.8em;font-weight:500}
+.flat{background:var(--wash);color:var(--teal)}.flat::after{content:"Flat"}
+.stripe{background:var(--warm);color:var(--red)}.stripe::after{content:"Striped"}
+.neither{color:var(--muted);background:var(--faint)}.neither::after{content:"Neither"}
+details{margin-top:1.5em}summary{cursor:pointer;font-weight:650;color:var(--teal)}
+summary+*{margin-top:1em}
+@media(max-width:720px){
+header,main,footer{padding-inline:18px}body{font-size:16px}.lede{font-size:1.28em}
+.kicker{margin-top:30px}.presets button{padding:.45em .7em;font-size:.83em}
+.schedule{gap:5px;grid-template-columns:1fr repeat(3,1fr)}
+.sname b{display:block;font-size:1.1em;margin-bottom:3px}.sname{font-size:.8em}.slot{min-height:44px;font-size:.81em}
+.slot i{display:none}.results{grid-template-columns:1fr}#all{grid-template-columns:repeat(6,1fr)}#all button{font-size:.8em}
+}
+@media(max-width:430px){#all{grid-template-columns:repeat(3,1fr)}.mainbox{padding-inline:12px}.schedule .head{font-size:.74em}.slot{font-size:.76em}.status{font-size:.85em}}
+@media print{body{font-size:10pt}.mainbox,.result{break-inside:avoid}.results{grid-template-columns:1fr 1fr}.presets{display:none}}
+.pairFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.pairFields label{font-size:.87em;font-weight:650}
+.pairFields select{width:100%;display:block;border-radius:6px;border:1px solid var(--hair);background:var(--panel);color:inherit;font:inherit;min-height:44px;margin-top:5px;padding:3px 6px}
+#six{margin-top:20px}#six td{padding:.49em 0}#sixVerdict{font-size:.9em;margin-top:12px}
+#sixVerdict.miss{background:var(--warm);color:var(--red)}#sixWhy{margin-bottom:0}
+</style></head>
+<body>
+<header><b><span>✳</span> &nbsp; Sensor rates</b><a href="Joint-rates.pdf">Read the working paper</a></header>
+<main>
+<p class="kicker">A three-tick puzzle</p>
+<h1>Same rates.<br><em>Different clocks.</em></h1>
+<p class="lede">Two sensors measure two different signals. A third sensor mixes the signals together. Each sensor can wake up only twice in three ticks. When should it sleep?</p>
+<div class="prose"><p>Sensor <b>A</b> sees <em>u</em>. Sensor <b>B</b> sees <em>v</em>. Try two versions of sensor <b>C</b>. The flat version simply adds them. The striped version changes the middle third of the frequency band of <em>v</em> before adding it. Every pair of sensors carries enough information at any one frequency.</p>
+<p><b>Choose one skipped tick in each row.</b> Selecting a reading moves the skip there. Your budget is always six readings.</p></div>
+<div class="mainbox">
+<div class="presets" role="group" aria-label="Example schedules">
+<button type="button" value="120">Take turns</button><button type="button" value="122">All at tick 0</button><button type="button" value="000">Sleep together</button><button type="button" id="next">Next schedule →</button></div>
+<div class="schedule" id="grid" role="group" aria-label="Which reading to skip"><span class="sub">Sensors</span><span class="head">Tick 0</span><span class="head">Tick 1</span><span class="head">Tick 2</span></div>
+<div class="status"><b id="budget">Six readings</b><span id="omissions"></span></div>
+</div>
+<p class="tiny">Imagine that all six readings are zero. Call the skipped A value <b>x</b> and the skipped B value <b>y</b>. Can a nonzero input hide in the gaps?</p>
+<div class="results" aria-live="polite">
+<article class="result" id="flat"><div class="resulttitle"><h3>Flat mix</h3><span class="verdict"></span></div>
+<p class="formula">C = <em>u</em> + <em>v</em></p><div class="answer"></div></article>
+<article class="result" id="stripe"><div class="resulttitle"><h3>Striped mix</h3><span class="verdict"></span></div>
+<p class="formula">C = <em>u</em> + filtered <em>v</em></p><div class="answer"></div></article>
+</div>
+<div class="prose">
+<p class="tiny">The table uses normalized coordinates for a group of three frequencies, as explained below.</p>
+<h2>All 27 ways to do it</h2>
+<p>A code gives the ticks skipped by A, B and C, in that order. For example, 120 means A skips 1, B skips 2 and C skips 0. Pick a code to see why it works or fails.</p>
+</div>
+<div id="all" role="group" aria-label="All 27 schedules"></div>
+<div class="prose"><p id="totals"></p>
+<p>Both systems let each sensor run at two thirds of the clock speed. But a list of rates cannot by itself tell us which readings to take. Here every schedule that works for one system fails for the other.</p>
+<details><summary>Where the two equations come from</summary>
+<p>Group frequencies a third of a cycle apart and use one three-point Fourier transform. In each tick we can remove a known unit phase from every channel. Call the resulting coordinates U, V and C. This keeps all zero readings and all ranks unchanged.</p>
+<p>For the flat case, C in a slot is U plus V in that slot. For the striped case the multiplier on the three frequency bins is (1, −2, 1). In these coordinates C is U in its slot <em>minus the two V values in the other slots</em>. The reduction is derived in the paper. The three values belong to a single frequency group. Reading them as consecutive samples of an arbitrary raw signal would give a different model.</p>
+<p>If recorded values are zero, the only unknown inputs are the skipped A value <b>x</b> and skipped B value <b>y</b>. The two recorded C readings then give two linear equations. A nonzero determinant forces x and y to zero. A zero determinant allows the nonzero example shown above.</p>
+<p>The exact check in <a href="compare_clocks.py" download>compare_clocks.py</a> uses the full six-by-six complex matrices. It reaches the same result without using this two-equation shortcut.</p></details>
+<h2>Give the clocks six ticks</h2>
+<p>Keep the rate at two readings out of every three. With six ticks we can skip two per sensor. Can one schedule now work for both systems?</p>
+<p>The flat mix requires exactly one sensor to sleep at every tick. That leaves 90 schedules to try. Choose when B sleeps, then split the other four ticks between A and C.</p>
+<div class="mainbox">
+<div class="pairFields">
+<label>B sleeps at<select id="skipB"></select></label>
+<label>A sleeps at<select id="skipA"></select></label>
+</div>
+<div class="presets" role="group" aria-label="Examples with a six-tick clock">
+<button type="button" id="adjacent">Neighbors</button><button type="button" id="apart">Opposite ticks</button>
+</div>
+<table id="six" aria-label="Six-tick schedule"><thead><tr><th>Tick</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody></tbody></table>
+<p class="tiny">A check mark means that the sensor takes a reading. A dot means that it sleeps.</p>
+<div aria-live="polite">
+<div class="verdict" id="sixVerdict"></div>
+<p id="sixWhy"></p>
+</div>
+</div>
+<p>With the striped mix, information can travel between B’s two missing positions unless they lie directly opposite each other on a six-tick clock. Twelve of the fifteen pairs work, each with six choices for A. That gives <b>72 common schedules</b>. The rate stayed exactly the same.</p>
+<p>The paper proves that a common plan exists for every period divisible by three from six ticks onward. It also explains why different sensors can face different lower limits even if the total budget looks generous.</p>
+
+<p>For the general argument see <a href="Joint-rates.pdf">Which sensors have to be fast?</a> or explore <a href="https://github.com/mmokshadevi/seven-sites">Seven Sites</a>, the original sampling puzzle.</p></div>
+</main>
+<footer><span>Working note · CC0 1.0</span><a href="#">Back to the puzzle ↑</a></footer>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const letters=['A','B','C'];
+const ticks=[0,1,2],codes=[],slots=[],examples=Array.from(document.querySelectorAll('.presets button[value]'));
+let miss=[1,2,0];
+function equations([a,b,c],striped){
+ return ticks.filter(s=>s!==c).map(s=>[Number(s===a),striped?-Number(s!==b):Number(s===b)]);
+}
+const det=E=>E[0][0]*E[1][1]-E[1][0]*E[0][1];
+function equation([u,v]){
+ const L=u?(v>0?'x + y':v<0?'x − y':'x'):(v>0?'y':v<0?'−y':'0');
+ return L+' = 0';
+}
+function renderPanel(kind){
+ const box=byId(kind), stripe=kind==='stripe', mat=equations(miss,stripe), d=det(mat);
+ const show=n=>n<0?'−'+(-n):String(n);
+ const [a,b,c]=miss, ct=ticks.filter(i=>i!==c);
+ box.classList.toggle('lost',!d);
+ box.querySelector('.verdict').textContent=d?'Recovers both':'Misses a signal';
+ let X=0,Y=0;
+ if(!d){
+   const row=mat.find(([u,v])=>u||v);
+   if(row){X=-row[1];Y=row[0]}else X=1;
+   if(X<0||(!X&&Y<0)){X=-X;Y=-Y}
+ }
+ const U=ticks.map(j=>j===a?X:0),V=ticks.map(j=>j===b?Y:0),C=ticks.map(j=>U[j]+(stripe?V[j]-Y:V[j]));
+ const values=[U,V,C];
+ if(!values.every((row,i)=>row.every((v,k)=>k===miss[i]||v===0)))throw Error('Nonzero measured entry');
+ const rows=values.map((vs,i)=>'<tr><th scope="row">'+letters[i]+'</th>'+vs.map((v,k)=>'<td class="'+(k!==miss[i]?'on':v?'secret':'')+'" title="'+(k!==miss[i]?'Measured':'Skipped')+'">'+show(v)+'</td>').join('')+'</tr>').join('');
+ const eq=mat.map((row,i)=>'C'+['₀','₁','₂'][ct[i]]+' gives '+equation(row)).join('<br>');
+ const note=d?'Both unknowns must vanish. Only the zero input gives six zero readings.':'Set x = '+show(X)+' and y = '+show(Y)+'. The colored nonzero entries slip through the skipped slots.';
+ box.querySelector('.answer').innerHTML='<div class="sub">What the C readings tell us</div><p class="equations">'+eq+'</p><p><b>Determinant '+show(d)+'.</b> '+note+'</p><table aria-label="Values at the three ticks"><thead><tr><th>Tick</th><th>0</th><th>1</th><th>2</th></tr></thead><tbody>'+rows+'</tbody></table><small>Teal = measured. Other cells = skipped.</small>';
+}
+function applyCode(s){
+ miss=[...s].map(Number);
+ for(const [k,btn] of slots.entries()){
+   const i=Math.floor(k/3), r=k%3, on=miss[i]!==r;
+   btn.innerHTML=on?'<i>✓</i>Read':'Skip';
+   btn.setAttribute('aria-pressed',String(on));
+   btn.setAttribute('aria-label','Sensor '+letters[i]+', tick '+r+(on?', reading selected. Click to skip.':', currently skipped.'));
+ }
+ byId('omissions').textContent='Skipped ticks · '+letters.map((c,i)=>c+' '+miss[i]).join('   /   ');
+ for(const b of [...examples,...byId('all').children])b.setAttribute('aria-pressed',String(b.value===s));
+ renderPanel('flat');renderPanel('stripe');
+}
+for(let i=0;i<3;i++){
+ const label=document.createElement('span');label.className='sname';
+ label.innerHTML='<b>'+letters[i]+'</b>'+['Signal u','Signal v','Mix'][i];byId('grid').append(label);
+ for(const r of ticks){
+   const btn=document.createElement('button');btn.className='slot';btn.type='button';
+   btn.onclick=()=>applyCode(miss.map((v,j)=>j===i?r:v).join(''));
+   byId('grid').append(btn);slots.push(btn);
+ }
+}
+let nf=0,ns=0,nBoth=0;
+for(const a of ticks)for(const b of ticks)for(const c of ticks){
+ const v=[a,b,c],s=v.join('');codes.push(s);
+ const f=det(equations(v,false))!==0, g=det(equations(v,true))!==0;
+ nf+=Number(f);ns+=Number(g);nBoth+=Number(f&&g);
+ const btn=document.createElement('button');btn.type='button';btn.value=s;
+ btn.className=f?'flat':g?'stripe':'neither';btn.textContent=s;
+ btn.setAttribute('aria-label',s+' · '+(f?'flat works':g?'striped works':'neither works'));
+ btn.onclick=()=>applyCode(s);byId('all').append(btn);
+}
+if(nf!==6||ns!==12||nBoth!==0)throw Error('Unexpected counts');
+byId('totals').textContent=nf+' schedules work with the flat mix. '+ns+' work with the striped mix. '+(27-nf-ns)+' work with neither. None work with both.';
+for(const btn of examples)btn.onclick=()=>applyCode(btn.value);
+byId('next').onclick=()=>applyCode(codes[(codes.indexOf(miss.join(''))+1)%codes.length]);
+applyCode('120');
+
+const sixLabels=[0,1,2,3,4,5];
+function pairsFor(id,values){
+ const s=byId(id);s.replaceChildren();
+ for(const x of values)for(const y of values)if(x<y){
+   const o=document.createElement('option');
+   o.value=''+x+y;o.textContent=x+' and '+y;s.append(o);
+ }
+}
+function drawSix(){
+ const a=byId('skipA').value,b=byId('skipB').value;
+ const gap=Math.min(+b[1]-b[0],6-(+b[1]-b[0]));
+ const ok=gap!==3;
+ const omit=[a,b,sixLabels.filter(x=>!(a+b).includes(x)).join('')];
+ if(omit.some(x=>x.length!==2)||new Set(omit.join('')).size!==6)throw Error('Invalid clock');
+ byId('six').querySelector('tbody').innerHTML=omit.map((s,i)=>'<tr><th scope="row">'+letters[i]+'</th>'+sixLabels.map(t=>s.includes(t)?'<td aria-label="Skip">·</td>':'<td class="on" aria-label="Read">✓</td>').join('')+'</tr>').join('');
+ byId('sixVerdict').textContent=ok?'Works for both':'Only the flat mix works';
+ byId('sixVerdict').classList.toggle('miss',!ok);
+ putSix('sixWhy',ok?'The two missing B positions are '+(gap===1?'one tick':'two ticks')+' apart. The filtered readings connect them. The squared strength of that connection is '+(gap===1?'3/4.':'1/4.'):'These missing B positions are three ticks apart. The filter gives no connection between them, so a signal can hide.');
+}
+function putSix(id,t){byId(id).textContent=t;}
+function setB(pair){
+ byId('skipB').value=pair;
+ pairsFor('skipA',sixLabels.filter(x=>!pair.includes(x)));
+ drawSix();
+}
+pairsFor('skipB',sixLabels);
+byId('skipB').onchange=e=>setB(e.target.value);
+byId('skipA').onchange=drawSix;
+byId('adjacent').onclick=()=>setB('01');
+byId('apart').onclick=()=>setB('03');
+setB('01');
+
+</script>
+</body></html>

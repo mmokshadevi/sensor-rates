@@ -1,0 +1,49 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=26mm,top=26mm,bottom=28mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,xcolor,booktabs}
+\usepackage{enumitem,fancyhdr}
+\usepackage{lmodern}
+\usepackage{microtype}
+\definecolor{sea}{HTML}{006258}
+\definecolor{dark}{HTML}{162F36}
+\definecolor{terra}{HTML}{9A432B}
+\usepackage[bookmarksnumbered,colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea]{hyperref}
+\hypersetup{pdftitle={Which sensors have to be fast? Attainable rate vectors for multichannel sampling},
+pdfauthor={Joint rates working note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}\bfseries MULTICHANNEL SAMPLING}
+\fancyhead[R]{\small\sffamily\color{dark}Working note / 22 December 2026}
+\fancyfoot[L]{\small\sffamily\color{dark}Which sensors have to be fast?}
+\fancyfoot[R]{\small\sffamily\color{sea}\bfseries\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{.44em}
+\setlength{\parindent}{0pt}
+\setlist{nosep,topsep=.25em,leftmargin=*}
+\raggedbottom
+\emergencystretch=1.5em
+\newtheoremstyle{teal}{6pt}{6pt}{\normalfont}{}{\sffamily\bfseries\color{sea}}{.}{.45em}{}
+\theoremstyle{teal}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}{Lemma}
+\newtheorem{cor}{Corollary}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\TT}{\mathbb T}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Ran}{\operatorname{ran}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\e}{\mathrm e}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\tight}{\mathcal T}
+\begin{document}
+\color{dark}
