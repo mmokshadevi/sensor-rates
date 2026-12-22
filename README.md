@@ -18,6 +18,8 @@ For the striped filter, the smallest universal bound on error amplification is *
 
 [When two readings go missing together](Paired-clocks.pdf) is a supplement to Section 8. It gives the precise result and the limits of the rule. [Lean](Rounding/Paired.lean) checks the sharp four-reading inequality after reducing the operator to blocks. The reduction and periodic approximation are written proofs. The [companion script](paired_check.py) checks the algebra independently and tests all 18,912 balanced paired schedules of lengths 6, 12 and 18.
 
+The fractional shift in this example led to [A quarter tick off](https://github.com/mmokshadevi/quarter-tick), a separate study of what happens when sample times move. Its uniform Fourier matrix theorem has an end-to-end Lean proof. The two papers use different assumptions, and the general rate-region proof below remains a written argument.
+
 ## The mathematical question
 
 For a fixed linear system, which **individual sampling rates** can the output channels have while still permitting stable reconstruction? The signals can occupy different bands. The relationships between them can change with frequency.
